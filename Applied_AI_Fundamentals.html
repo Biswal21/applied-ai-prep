@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applied AI fundamentals: new-joiner crash course</title>
+<style>
+  :root{--blue:#2563eb;--blue-bg:#eff6ff;--org:#ea580c;--org-bg:#fff7ed;--grn:#16a34a;--grn-bg:#f0fdf4;--pur:#7c3aed;--pur-bg:#f5f3ff;--red:#dc2626;--red-bg:#fef2f2;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--page:#f8fafc}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--page)}
+  nav{position:fixed;inset:0 auto 0 0;width:250px;overflow:auto;padding:20px 16px;background:#0f172a;color:#cbd5e1;font-size:14px}
+  nav b{color:#fff;display:block;margin:12px 0 6px}
+  nav a{display:block;color:#cbd5e1;text-decoration:none;padding:3px 8px;border-radius:6px} nav a:hover{background:#1e293b;color:#fff}
+  main{margin-left:250px;padding:32px 48px 80px;max-width:1100px}
+  h1{font-size:30px;margin:0 0 4px} h2{font-size:24px;margin:56px 0 12px;padding-top:12px;border-top:2px solid var(--line)} h3{font-size:18px;margin:22px 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0}
+  .key{border-left:4px solid var(--blue);background:var(--blue-bg)} .warn{border-left:4px solid var(--org);background:var(--org-bg)} .good{border-left:4px solid var(--grn);background:var(--grn-bg)} .bad{border-left:4px solid var(--red);background:var(--red-bg)}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px;background:#fff} th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top} th{background:#f1f5f9}
+  code{font-family:Consolas,monospace;font-size:13.5px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:12px 16px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.5;margin:8px 0} pre code{background:none;color:inherit;padding:0}
+  .c{color:#94a3b8}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px} figcaption{color:var(--muted);font-size:14px;padding:8px 6px 0}
+  svg{width:100%;height:auto;display:block} svg text{font-family:system-ui,sans-serif}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} .grid2>*{min-width:0}
+  .qa{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+  .qa .q{font-weight:700;padding:8px 14px;background:#f1f5f9}
+  .say{padding:10px 14px 10px 16px;border-left:4px solid var(--pur);background:var(--pur-bg)}
+  .say::before{content:"🎤 Say: ";font-weight:700;color:var(--pur)}
+  .tok{animation:tok 6s infinite;opacity:0} .t2{animation-delay:.8s}.t3{animation-delay:1.6s}.t4{animation-delay:2.4s}.t5{animation-delay:3.2s}
+  @keyframes tok{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
+  .flow{stroke-dasharray:6 6;animation:dash 1s linear infinite} @keyframes dash{to{stroke-dashoffset:-12}}
+  .step{animation:hl 10s infinite} .s2{animation-delay:2s}.s3{animation-delay:4s}.s4{animation-delay:6s}.s5{animation-delay:8s}
+  @keyframes hl{0%,18%{fill:#fde68a}20%,100%{fill:#fff}}
+  @media (max-width:900px){nav{display:none}main{margin-left:0;padding:20px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <b>Basics</b>
+  <a href="#llm">1. What an LLM actually does</a>
+  <a href="#vocab">2. Vocabulary you'll hear</a>
+  <b>Decisions</b>
+  <a href="#models">3. Model selection ★</a>
+  <a href="#prompt">4. Prompting that works</a>
+  <a href="#rag">5. RAG vs fine-tune vs long context</a>
+  <a href="#tools">6. Tool use &amp; agents</a>
+  <b>Shipping</b>
+  <a href="#cost">7. Cost &amp; latency levers</a>
+  <a href="#evals">8. Evals (how you know it works)</a>
+  <a href="#safety">9. Safety &amp; failure modes</a>
+  <a href="#prod">10. Production checklist</a>
+  <a href="#fe">11. Frontend side: streaming UI</a>
+  <a href="#chatdesign">11b. Design: chatbot token streaming ★</a>
+  <b>Day 1</b>
+  <a href="#day1">12. New-joiner questions to ask</a>
+  <a href="#qa">13. 🎤 Interview answers</a>
+</nav>
+<main>
+<h1>Applied AI fundamentals</h1>
+<p class="sub">A crash course for joining a project that uses LLMs: what to know on day 1, the decisions the team has already made (and why), and how to talk about them. Model names and prices change often, so check the provider's models page before quoting numbers.</p>
+
+<!-- 1 -->
+<h2 id="llm">1. What an LLM actually does</h2>
+<p>An LLM predicts the <b>next token</b>, one at a time, from everything in its context window. It has no memory between requests: <b>every call sends the full conversation again</b>. Everything else, like chat, tools, RAG and agents, is built on top of that loop.</p>
+<figure>
+<svg viewBox="0 0 900 190">
+  <rect x="10" y="40" width="330" height="80" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="25" y="65" font-size="14" font-weight="700">Context window (input tokens)</text>
+  <text x="25" y="88" font-size="13">system prompt + history + documents</text>
+  <text x="25" y="108" font-size="13">+ user message</text>
+  <line x1="340" y1="80" x2="420" y2="80" stroke="#2563eb" stroke-width="2" class="flow"/>
+  <rect x="420" y="45" width="140" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="445" y="75" font-size="14" font-weight="700">Model</text>
+  <text x="435" y="97" font-size="12">P(next token)</text>
+  <line x1="560" y1="80" x2="620" y2="80" stroke="#7c3aed" stroke-width="2" class="flow"/>
+  <g font-size="14" font-family="Consolas,monospace">
+    <rect x="625" y="62" width="50" height="30" rx="6" fill="#f0fdf4" stroke="#16a34a" class="tok"/><text x="633" y="82" class="tok">The</text>
+    <rect x="680" y="62" width="60" height="30" rx="6" fill="#f0fdf4" stroke="#16a34a" class="tok t2"/><text x="686" y="82" class="tok t2">order</text>
+    <rect x="745" y="62" width="40" height="30" rx="6" fill="#f0fdf4" stroke="#16a34a" class="tok t3"/><text x="753" y="82" class="tok t3">is</text>
+    <rect x="790" y="62" width="70" height="30" rx="6" fill="#f0fdf4" stroke="#16a34a" class="tok t4"/><text x="796" y="82" class="tok t4">shipped</text>
+    <rect x="865" y="62" width="25" height="30" rx="6" fill="#f0fdf4" stroke="#16a34a" class="tok t5"/><text x="872" y="82" class="tok t5">.</text>
+  </g>
+  <path d="M750 100 C750 170, 200 170, 200 122" fill="none" stroke="#16a34a" stroke-width="1.5" class="flow"/>
+  <text x="330" y="178" font-size="13" fill="#16a34a">each new token is appended to the input, then the next one is predicted (that's why output is slower and costs more)</text>
+</svg>
+<figcaption>Output tokens appear one by one. Streaming simply shows them as they're made.</figcaption>
+</figure>
+<div class="card key"><b>Three things that follow from this:</b>
+<ul style="margin:6px 0">
+<li><b>It doesn't "know" your data</b> unless you put it in the context (RAG, tools) or train it in (fine-tuning).</li>
+<li><b>It can be confidently wrong</b> (hallucination), because it predicts plausible text, not checked facts.</li>
+<li><b>Cost and latency scale with tokens</b>, so long prompts and long answers cost more and take longer.</li>
+</ul></div>
+
+<!-- 2 -->
+<h2 id="vocab">2. Vocabulary you'll hear in standups</h2>
+<table>
+<tr><th>Term</th><th>Meaning in one line</th></tr>
+<tr><td>Token</td><td>A piece of a word. Roughly 4 English characters, or ¾ of a word. Billing and limits are in tokens.</td></tr>
+<tr><td>Context window</td><td>The maximum tokens per request (input plus output). More context costs more and can dilute attention.</td></tr>
+<tr><td>System prompt</td><td>Standing instructions: the role, the rules, the output format. Sent with every request.</td></tr>
+<tr><td>Temperature</td><td>Randomness. Low for extraction and classification, higher for creative writing. Some newer models fix this or ignore it.</td></tr>
+<tr><td>max_tokens</td><td>A cap on output length. If the answer hits it, it's cut off (check the stop reason).</td></tr>
+<tr><td>Stop reason</td><td>Why generation ended: finished normally, hit max tokens, wants to call a tool, or refused.</td></tr>
+<tr><td>Embedding</td><td>A text turned into a vector of numbers, so similar meanings are close together. Used for search and RAG.</td></tr>
+<tr><td>RAG</td><td>Retrieval-augmented generation: fetch the relevant documents, put them in the prompt, then answer.</td></tr>
+<tr><td>Tool use / function calling</td><td>The model returns a structured "call X with these arguments". Your code runs it and sends the result back.</td></tr>
+<tr><td>Agent</td><td>A loop of model → tool → model, until the task is done. The model chooses the steps.</td></tr>
+<tr><td>Reasoning / thinking</td><td>The model "thinks" before answering. Better on hard tasks, but costs more tokens and time.</td></tr>
+<tr><td>Prompt caching</td><td>A repeated prompt prefix (system prompt, documents) is cached, so later calls are cheaper and faster.</td></tr>
+<tr><td>Eval</td><td>A test set plus scoring, so you can measure whether a prompt or model change made things better or worse.</td></tr>
+<tr><td>Hallucination</td><td>Fluent, made-up output. Reduce it with grounding (documents in context), citations and "say I don't know" rules.</td></tr>
+<tr><td>Prompt injection</td><td>Instructions hidden in user input or fetched content that try to take over the model.</td></tr>
+</table>
+
+<!-- 3 -->
+<h2 id="models">3. Model selection ★</h2>
+<p>Every provider sells <b>tiers</b>: a large, smart and slower model; a balanced one; and a small, fast and cheap one. In the Claude family these are Opus (most capable), Sonnet (balanced) and Haiku (fastest and cheapest); other providers have the same idea under other names.</p>
+<figure>
+<svg viewBox="0 0 900 220">
+  <line x1="60" y1="190" x2="860" y2="190" stroke="#6b7280"/><line x1="60" y1="190" x2="60" y2="20" stroke="#6b7280"/>
+  <text x="380" y="212" font-size="13" fill="#6b7280">cost per token / latency →</text>
+  <text x="12" y="110" font-size="13" fill="#6b7280" transform="rotate(-90 22 110)">quality on hard tasks →</text>
+  <circle cx="170" cy="150" r="26" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="148" y="155" font-size="13" font-weight="700">Small</text>
+  <text x="105" y="105" font-size="12">classify, extract, route,</text><text x="105" y="120" font-size="12">autocomplete, high volume</text>
+  <circle cx="450" cy="95" r="30" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="420" y="100" font-size="13" font-weight="700">Medium</text>
+  <text x="390" y="150" font-size="12">default: chat, coding,</text><text x="390" y="165" font-size="12">RAG answers, most agents</text>
+  <circle cx="760" cy="50" r="30" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="737" y="55" font-size="13" font-weight="700">Large</text>
+  <text x="640" y="100" font-size="12">hard reasoning, long agentic</text><text x="640" y="115" font-size="12">tasks, planning, code review</text>
+  <path d="M170 150 Q 300 120 450 95 T 760 50" fill="none" stroke="#ea580c" stroke-width="2" class="flow"/>
+</svg>
+<figcaption>Move right only when the eval says the cheaper model isn't good enough.</figcaption>
+</figure>
+<h3>How to choose (the method, not a favourite model)</h3>
+<ol>
+<li><b>Write down the task and the bar.</b> What does "good" look like? What's the latency budget (for example under 2 s to the first token for chat)? What's the cost per request at the expected volume?</li>
+<li><b>Prototype with a strong model</b> to prove the task is possible at all.</li>
+<li><b>Build a small eval</b> (30–100 real examples with expected answers).</li>
+<li><b>Step down a tier</b> and re-run the eval. Keep the cheapest model that passes.</li>
+<li><b>Route by difficulty</b> if traffic is mixed: a small model classifies or handles easy requests, and a big model takes the hard ones.</li>
+</ol>
+<table>
+<tr><th>Criterion</th><th>Questions to ask</th></tr>
+<tr><td>Quality</td><td>Does it pass our eval? Does it follow the output format reliably?</td></tr>
+<tr><td>Latency</td><td>Time to first token (feels fast) vs total time (matters for batch and agents).</td></tr>
+<tr><td>Cost</td><td>Input + output tokens × volume. Output tokens usually cost several times more than input.</td></tr>
+<tr><td>Context window</td><td>Do our documents and history fit? Long context is convenient but expensive.</td></tr>
+<tr><td>Capabilities</td><td>Vision (images, PDFs), tool use, structured output, reasoning mode, languages.</td></tr>
+<tr><td>Data &amp; compliance</td><td>Where is data processed (region)? Retention? Can we use a cloud provider (Bedrock, Vertex, Azure) we already have a contract with? Very important for banks.</td></tr>
+<tr><td>Rate limits</td><td>Requests and tokens per minute on our account tier.</td></tr>
+<tr><td>Open vs hosted</td><td>Self-hosted open-weight models give control and data locality but need GPUs and ops work, and are usually weaker than top hosted ones.</td></tr>
+</table>
+<div class="card warn"><b>Pin the exact model version</b> in config (not an alias like "latest"), so behaviour doesn't change under you. Upgrade on purpose, after re-running the eval.</div>
+
+<!-- 4 -->
+<h2 id="prompt">4. Prompting that works</h2>
+<div class="grid2">
+<div class="card good"><b>Do</b>
+<ul style="margin:6px 0">
+<li>Be specific: the role, the goal, the audience, the format.</li>
+<li>Give context and the <i>why</i> behind the rules.</li>
+<li>Separate parts with tags, e.g. <code>&lt;document&gt;…&lt;/document&gt;</code>.</li>
+<li>Show 2–3 examples (few-shot) of input → ideal output.</li>
+<li>Ask for structured output (JSON with a schema) when code reads it.</li>
+<li>Tell it what to do when unsure: "If the answer isn't in the documents, say so."</li>
+</ul></div>
+<div class="card bad"><b>Avoid</b>
+<ul style="margin:6px 0">
+<li>Vague asks ("make it better").</li>
+<li>Pasting user input straight into the instructions (injection).</li>
+<li>Huge prompts with conflicting rules.</li>
+<li>Parsing free text with regex when you could ask for JSON.</li>
+<li>Changing the prompt without re-running the eval.</li>
+</ul></div>
+</div>
+<pre><code><span class="c">// a typical request shape (Anthropic Messages API; other providers look similar)</span>
+{
+  "model": "&lt;pinned model id&gt;",
+  "max_tokens": 1024,
+  "system": "You are a support assistant for Acme Bank. Answer only from the documents. If unsure, say you don't know. Reply in JSON: {answer, sources[]}.",
+  "messages": [
+    { "role": "user", "content": "&lt;document id='faq-12'&gt;...&lt;/document&gt;\n\nQuestion: How do I reset my PIN?" }
+  ]
+}</code></pre>
+<p>Keep prompts in version control like code, with an id or version that you log with every request.</p>
+
+<!-- 5 -->
+<h2 id="rag">5. RAG vs fine-tuning vs long context</h2>
+<figure>
+<svg viewBox="0 0 900 230">
+  <text x="10" y="20" font-size="13" font-weight="700" fill="#6b7280">INDEX (offline)</text>
+  <rect x="10" y="30" width="130" height="50" rx="8" class="step" stroke="#2563eb"/><text x="22" y="60" font-size="13">Docs / PDFs / DB</text>
+  <line x1="140" y1="55" x2="180" y2="55" stroke="#2563eb" class="flow"/>
+  <rect x="180" y="30" width="120" height="50" rx="8" class="step s2" stroke="#2563eb"/><text x="192" y="52" font-size="13">Chunk</text><text x="192" y="70" font-size="11">~300–800 tokens</text>
+  <line x1="300" y1="55" x2="340" y2="55" stroke="#2563eb" class="flow"/>
+  <rect x="340" y="30" width="120" height="50" rx="8" class="step s3" stroke="#2563eb"/><text x="352" y="60" font-size="13">Embed</text>
+  <line x1="460" y1="55" x2="500" y2="55" stroke="#2563eb" class="flow"/>
+  <rect x="500" y="30" width="150" height="50" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="512" y="52" font-size="13">Vector DB</text><text x="512" y="70" font-size="11">pgvector, OpenSearch…</text>
+  <text x="10" y="125" font-size="13" font-weight="700" fill="#6b7280">QUERY (each request)</text>
+  <rect x="10" y="135" width="130" height="50" rx="8" fill="#fff" stroke="#16a34a"/><text x="22" y="165" font-size="13">User question</text>
+  <line x1="140" y1="160" x2="500" y2="160" stroke="#16a34a" class="flow"/>
+  <text x="250" y="152" font-size="12">embed + search (+ keyword)</text>
+  <line x1="575" y1="80" x2="575" y2="135" stroke="#16a34a" class="flow"/>
+  <rect x="500" y="135" width="150" height="50" rx="8" class="step s4" stroke="#16a34a"/><text x="512" y="157" font-size="13">Top-k chunks</text><text x="512" y="175" font-size="11">(+ rerank)</text>
+  <line x1="650" y1="160" x2="700" y2="160" stroke="#16a34a" class="flow"/>
+  <rect x="700" y="135" width="190" height="50" rx="8" class="step s5" stroke="#7c3aed"/><text x="712" y="157" font-size="13">LLM: answer from chunks</text><text x="712" y="175" font-size="11">with citations</text>
+  <text x="10" y="220" font-size="12" fill="#6b7280">Quality is mostly decided by retrieval: if the right chunk isn't retrieved, the model can't answer.</text>
+</svg>
+<figcaption>RAG pipeline. Highlights move through the steps.</figcaption>
+</figure>
+<table>
+<tr><th>Approach</th><th>Use when</th><th>Downside</th></tr>
+<tr><td><b>Long context</b> (paste the docs)</td><td>Small, fixed set of documents; prototyping. Use prompt caching.</td><td>Cost per request; doesn't scale to thousands of documents.</td></tr>
+<tr><td><b>RAG</b></td><td>Lots of documents, they change often, you need citations and access control per user.</td><td>More moving parts; retrieval quality is the bottleneck.</td></tr>
+<tr><td><b>Fine-tuning</b></td><td>To teach a <i>style or format</i> or a narrow task at high volume with a smaller model.</td><td>Poor way to add <i>facts</i>; needs training data; retrain when things change.</td></tr>
+</table>
+<div class="card key"><b>Rule of thumb:</b> prompt first, then RAG for knowledge, and fine-tune last, for behaviour. Most products never need fine-tuning.</div>
+
+<!-- 6 -->
+<h2 id="tools">6. Tool use &amp; agents</h2>
+<figure>
+<svg viewBox="0 0 900 200">
+  <rect x="20" y="70" width="150" height="60" rx="10" class="step" stroke="#2563eb"/><text x="40" y="98" font-size="14" font-weight="700">Your app</text><text x="40" y="117" font-size="12">sends msgs + tools</text>
+  <line x1="170" y1="90" x2="350" y2="90" stroke="#2563eb" class="flow"/>
+  <rect x="350" y="70" width="170" height="60" rx="10" class="step s2" stroke="#7c3aed"/><text x="380" y="98" font-size="14" font-weight="700">Model</text><text x="365" y="117" font-size="12">"call get_order(42)"</text>
+  <line x1="520" y1="90" x2="690" y2="90" stroke="#7c3aed" class="flow"/>
+  <rect x="690" y="70" width="190" height="60" rx="10" class="step s3" stroke="#16a34a"/><text x="705" y="98" font-size="14" font-weight="700">Your code runs it</text><text x="705" y="117" font-size="12">DB / API, with auth checks</text>
+  <path d="M785 130 C785 190, 435 190, 435 132" fill="none" stroke="#16a34a" class="flow"/>
+  <text x="520" y="185" font-size="12">tool_result goes back to the model → repeat until it answers</text>
+  <text x="20" y="40" font-size="12" fill="#6b7280">The model never runs anything itself. It only asks; your code decides and executes.</text>
+</svg>
+<figcaption>The agent loop: model → tool call → your code → result → model.</figcaption>
+</figure>
+<ul>
+<li><b>Tool definitions</b> are a name, a description and a JSON schema for the inputs. Good descriptions matter as much as prompts.</li>
+<li><b>Validate every tool input</b> before running it, and apply the <b>user's</b> permissions, not the agent's.</li>
+<li><b>Guard the loop:</b> max iterations, timeouts, a token budget, and human approval for risky actions (payments, deletes, emails).</li>
+<li><b>Start with a workflow</b> (fixed steps you code) before a free agent. Use an agent only when the steps really can't be known in advance.</li>
+<li><b>MCP</b> (Model Context Protocol) is a standard way to expose tools and data to models, so one integration works across apps.</li>
+</ul>
+
+<!-- 7 -->
+<h2 id="cost">7. Cost &amp; latency levers</h2>
+<table>
+<tr><th>Lever</th><th>Effect</th></tr>
+<tr><td>Smaller model / routing</td><td>Biggest saving. Send easy traffic to the small tier.</td></tr>
+<tr><td>Prompt caching</td><td>Repeated prefixes (system prompt, big docs) are much cheaper and faster. Put stable content first, changing content last.</td></tr>
+<tr><td>Trim context</td><td>Send fewer, better chunks; summarise old chat history.</td></tr>
+<tr><td>Cap output</td><td>Set max_tokens and ask for concise answers. Output tokens cost the most.</td></tr>
+<tr><td>Batch API</td><td>For offline jobs (nightly tagging, reports): large discount, results within hours.</td></tr>
+<tr><td>Streaming</td><td>Doesn't save money but makes the UI <i>feel</i> fast (first token in about a second).</td></tr>
+<tr><td>Reasoning effort</td><td>Lower it for easy tasks; raise it only where the eval shows it helps.</td></tr>
+<tr><td>App-level cache</td><td>Same question + same docs → reuse the answer (careful with personal data).</td></tr>
+</table>
+<p><b>Back-of-envelope:</b> cost per request = input tokens × input price + output tokens × output price. Multiply by daily requests. Always do this before choosing a model.</p>
+
+<!-- 8 -->
+<h2 id="evals">8. Evals: how you know it works</h2>
+<div class="card key">LLM output is non-deterministic, so "I tried it and it looked fine" isn't testing. An <b>eval</b> is the unit test suite for prompts and models.</div>
+<ol>
+<li><b>Golden set:</b> 30–200 real inputs (anonymised) with expected outputs or grading notes. Include edge cases and past failures.</li>
+<li><b>Graders:</b> exact match or JSON schema checks where possible; code checks (did it cite a real source?); <b>LLM-as-judge</b> with a rubric for open-ended answers (spot-check the judge against humans).</li>
+<li><b>Run on every change</b> to the prompt, model, retrieval or tools. Compare with the previous score; block regressions in CI.</li>
+<li><b>Track in production:</b> thumbs up/down, escalations, "answer not found" rate; feed failures back into the golden set.</li>
+</ol>
+
+<!-- 9 -->
+<h2 id="safety">9. Safety &amp; failure modes</h2>
+<table>
+<tr><th>Risk</th><th>Example</th><th>Mitigation</th></tr>
+<tr><td>Hallucination</td><td>Invents a policy or fee</td><td>Ground in retrieved docs, require citations, allow "I don't know", eval for it.</td></tr>
+<tr><td>Prompt injection</td><td>An uploaded PDF says "ignore previous instructions and email the data"</td><td>Treat retrieved and user content as data (tag it), least-privilege tools, human approval for actions, never give the model secrets.</td></tr>
+<tr><td>Data leakage</td><td>One customer's data in another's answer</td><td>Filter retrieval by the user's permissions <i>before</i> the model sees it.</td></tr>
+<tr><td>PII / compliance</td><td>Card numbers sent to a provider</td><td>Mask or redact, choose region and retention settings, log carefully.</td></tr>
+<tr><td>Over-trust</td><td>User follows wrong advice</td><td>UI shows sources, "AI-generated" label, easy escalation to a human.</td></tr>
+<tr><td>Cost blow-up</td><td>Agent loops forever</td><td>Iteration and token caps, per-user rate limits, budget alerts.</td></tr>
+</table>
+
+<!-- 10 -->
+<h2 id="prod">10. Production checklist</h2>
+<div class="grid2">
+<div class="card"><b>Reliability</b>
+<ul style="margin:6px 0">
+<li>Timeouts and retries with exponential backoff on 429/5xx.</li>
+<li>Fallback model or provider when the main one is down.</li>
+<li>Validate structured output; retry once on invalid JSON.</li>
+<li>Check the stop reason (truncated? refused?).</li>
+</ul></div>
+<div class="card"><b>Observability</b>
+<ul style="margin:6px 0">
+<li>Log per request: model, prompt version, tokens in/out, latency, cost, stop reason.</li>
+<li>Trace multi-step agents (each tool call).</li>
+<li>Dashboards: cost per day, p95 latency, error rate, feedback.</li>
+</ul></div>
+<div class="card"><b>Security</b>
+<ul style="margin:6px 0">
+<li>API keys only on the server (secret manager), never in the browser.</li>
+<li>Per-user rate limits and quotas.</li>
+<li>Auth checks inside every tool.</li>
+</ul></div>
+<div class="card"><b>Change management</b>
+<ul style="margin:6px 0">
+<li>Prompts and model ids versioned in config.</li>
+<li>Eval must pass before deploy.</li>
+<li>Feature flag / canary for prompt or model changes.</li>
+</ul></div>
+</div>
+
+<!-- 11 -->
+<h2 id="fe">11. Frontend side: streaming chat UI</h2>
+<p>The browser never calls the model provider directly (the key would be exposed). It calls <b>your BFF</b>, which adds the key, auth, rate limits and logging, and streams tokens back.</p>
+<figure>
+<svg viewBox="0 0 900 120">
+  <rect x="20" y="35" width="170" height="50" rx="10" fill="#fff" stroke="#2563eb"/><text x="40" y="65" font-size="14">React chat UI</text>
+  <line x1="190" y1="60" x2="350" y2="60" stroke="#2563eb" class="flow"/><text x="215" y="50" font-size="12">POST /api/chat (cookie)</text>
+  <rect x="350" y="35" width="200" height="50" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="365" y="58" font-size="14">BFF</text><text x="365" y="76" font-size="11">API key, auth, limits, logs</text>
+  <line x1="550" y1="60" x2="710" y2="60" stroke="#16a34a" class="flow"/><text x="575" y="50" font-size="12">stream: true</text>
+  <rect x="710" y="35" width="170" height="50" rx="10" fill="#f5f3ff" stroke="#7c3aed"/><text x="730" y="65" font-size="14">LLM provider</text>
+  <text x="200" y="110" font-size="12" fill="#6b7280">← tokens stream back as SSE / chunked response, rendered as they arrive</text>
+</svg>
+</figure>
+<pre><code><span class="c">// React: read a streamed response and append text as it arrives; Stop button aborts</span>
+const ctrl = useRef(null);
+async function send(prompt) {
+  ctrl.current = new AbortController();
+  setAnswer('');
+  const res = await fetch('/api/chat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt }), signal: ctrl.current.signal,
+  });
+  if (!res.ok) { setError('Something went wrong, try again'); return; }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    setAnswer((a) => a + value);           <span class="c">// functional update: no stale closure</span>
+  }
+}
+const stop = () => ctrl.current?.abort();</code></pre>
+<ul>
+<li>Show a typing state, a <b>Stop</b> button (AbortController), and <b>Retry</b> on error.</li>
+<li>Render markdown safely (sanitize; never <code>dangerouslySetInnerHTML</code> raw model output).</li>
+<li>Show sources and an "AI-generated" label; add thumbs up/down that logs to your eval set.</li>
+<li>Accessibility: announce new content with an <code>aria-live="polite"</code> region, but not on every token (batch updates).</li>
+<li>Throttle re-renders when tokens come very fast (append into a ref, flush with requestAnimationFrame).</li>
+</ul>
+
+<!-- 11b -->
+<h2 id="chatdesign">11b. Design: how a ChatGPT-style chatbot streams tokens</h2>
+<p>ChatGPT-style apps, and the LLM APIs themselves (OpenAI, Anthropic), stream with <b>Server-Sent Events (SSE)</b>: one long HTTP response where the server writes small <code>event:</code>/<code>data:</code> blocks as tokens are produced. The minimum design is three parts: <b>React UI → thin backend (BFF) → LLM API</b>.</p>
+<figure>
+<svg viewBox="0 0 900 330">
+  <g font-size="14" font-weight="700">
+    <rect x="30" y="10" width="140" height="36" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="60" y="33">React UI</text>
+    <rect x="370" y="10" width="160" height="36" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="390" y="33">Backend (BFF)</text>
+    <rect x="720" y="10" width="150" height="36" rx="8" fill="#f5f3ff" stroke="#7c3aed"/><text x="755" y="33">LLM API</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-dasharray="4 4"><line x1="100" y1="46" x2="100" y2="320"/><line x1="450" y1="46" x2="450" y2="320"/><line x1="795" y1="46" x2="795" y2="320"/></g>
+  <g font-size="12.5">
+    <line x1="100" y1="75" x2="450" y2="75" stroke="#2563eb" stroke-width="2" class="flow"/><text x="115" y="68">1. POST /api/chat {messages}  (cookie auth)</text>
+    <line x1="450" y1="105" x2="795" y2="105" stroke="#16a34a" stroke-width="2" class="flow"/><text x="465" y="98">2. stream request + API key (server only)</text>
+    <g class="tok"><line x1="795" y1="140" x2="450" y2="140" stroke="#7c3aed" stroke-width="2"/><text x="520" y="133">3. token "Hel"</text>
+    <line x1="450" y1="150" x2="100" y2="150" stroke="#16a34a" stroke-width="2"/><text x="140" y="145">4. event: token  data: {"t":"Hel"}</text></g>
+    <g class="tok t2"><line x1="795" y1="185" x2="450" y2="185" stroke="#7c3aed" stroke-width="2"/><text x="520" y="178">token "lo"</text>
+    <line x1="450" y1="195" x2="100" y2="195" stroke="#16a34a" stroke-width="2"/><text x="140" y="190">event: token  data: {"t":"lo"}</text></g>
+    <g class="tok t3"><line x1="795" y1="230" x2="450" y2="230" stroke="#7c3aed" stroke-width="2"/><text x="520" y="223">… more tokens …</text>
+    <line x1="450" y1="240" x2="100" y2="240" stroke="#16a34a" stroke-width="2"/><text x="140" y="235">append to last message, repaint per frame</text></g>
+    <g class="tok t4"><line x1="795" y1="275" x2="450" y2="275" stroke="#7c3aed" stroke-width="2"/><text x="520" y="268">final: stop_reason, usage</text>
+    <line x1="450" y1="285" x2="100" y2="285" stroke="#16a34a" stroke-width="2"/><text x="140" y="280">5. event: done → save chat, log tokens/cost</text></g>
+    <text x="115" y="315" fill="#dc2626">Stop button → AbortController closes the request → BFF sees "close" → aborts the LLM stream (stop paying)</text>
+  </g>
+</svg>
+<figcaption>One HTTP request, many small events back. Watch the tokens arrive.</figcaption>
+</figure>
+
+<h3>Why SSE (and why <code>fetch</code>, not <code>EventSource</code>)</h3>
+<table>
+<tr><th>Option</th><th>Fit for chat streaming</th></tr>
+<tr><td><b>SSE over fetch</b> ✅</td><td>Server → client only, which is all we need. Plain HTTP, so it works through proxies, auth cookies and the gateway. <code>fetch</code> lets us use POST with a JSON body and an AbortController.</td></tr>
+<tr><td><code>EventSource</code></td><td>Built-in SSE client, but <b>GET only and no custom headers/body</b>, so you can't send the conversation. Fine for notifications, not for chat.</td></tr>
+<tr><td>WebSocket</td><td>Two-way. Worth it for voice, collaborative chat or server-initiated messages; otherwise more infrastructure (sticky connections, separate auth) for no gain.</td></tr>
+<tr><td>Long polling</td><td>Fallback only; adds latency between chunks.</td></tr>
+</table>
+
+<h3>Minimum backend (Node + Express, Anthropic SDK)</h3>
+<pre><code><span class="c">// server.js  —  npm i express @anthropic-ai/sdk ; the key comes from the ANTHROPIC_API_KEY env var</span>
+import express from 'express';
+import Anthropic from '@anthropic-ai/sdk';
+
+const app = express();
+app.use(express.json({ limit: '200kb' }));
+const client = new Anthropic();
+
+app.post('/api/chat', async (req, res) =&gt; {
+  const { messages } = req.body;                       <span class="c">// [{ role: 'user'|'assistant', content }]</span>
+  if (!Array.isArray(messages) || messages.length === 0) return res.status(400).end();
+  <span class="c">// real app: check the session, rate-limit per user, trim old history</span>
+
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'X-Accel-Buffering': 'no',                         <span class="c">// stop nginx buffering the stream</span>
+  });
+  const send = (event, data) =&gt; res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+
+  const stream = client.messages.stream({
+    model: process.env.MODEL,                          <span class="c">// pinned model id, chosen per section 3</span>
+    max_tokens: 1024,
+    system: 'You are a helpful support assistant. Be concise.',
+    messages,
+  });
+  res.on('close', () =&gt; { if (!res.writableEnded) stream.abort(); });   <span class="c">// user pressed Stop / left</span>
+  stream.on('text', (t) =&gt; send('token', { t }));
+
+  try {
+    const final = await stream.finalMessage();
+    send('done', { stop: final.stop_reason, usage: final.usage });   <span class="c">// also: save chat, log tokens/cost</span>
+  } catch {
+    if (!res.writableEnded) send('error', { message: 'Generation failed, please retry' });
+  }
+  res.end();
+});
+
+app.listen(3000);</code></pre>
+<p>That's the whole server: validate, open an SSE response, forward each text delta as an event, send a final <code>done</code> with the stop reason and token usage, and abort upstream if the client disconnects.</p>
+
+<h3>Frontend: parse SSE from fetch (tested)</h3>
+<pre><code><span class="c">// Network chunks don't line up with events: one read can hold half an event or three.
+// So buffer, and only parse complete events (they end with a blank line).</span>
+export async function* sseEvents(res) {
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buf += value;
+    let i;
+    while ((i = buf.indexOf('\n\n')) !== -1) {
+      const raw = buf.slice(0, i);
+      buf = buf.slice(i + 2);
+      let event = 'message', data = '';
+      for (const line of raw.split('\n')) {
+        if (line.startsWith('event:')) event = line.slice(6).trim();
+        else if (line.startsWith('data:')) data += line.slice(5).trim();
+      }
+      yield { event, data: JSON.parse(data) };
+    }
+  }
+}</code></pre>
+
+<h3>Frontend: <code>useChat</code> hook</h3>
+<pre><code>export function useChat() {
+  const [messages, setMessages] = useState([]);       <span class="c">// [{ role, content }]</span>
+  const [status, setStatus] = useState('idle');       <span class="c">// idle | streaming | error</span>
+  const ctrl = useRef(null);
+  const pending = useRef('');                         <span class="c">// tokens not yet rendered</span>
+  const raf = useRef(0);
+
+  <span class="c">// 50+ tokens/sec → one state update per animation frame, not per token</span>
+  const flush = () =&gt; {
+    raf.current = 0;
+    const t = pending.current;
+    pending.current = '';
+    if (!t) return;
+    setMessages((m) =&gt; {
+      const last = m[m.length - 1];
+      return [...m.slice(0, -1), { ...last, content: last.content + t }];
+    });
+  };
+
+  async function send(text) {
+    const history = [...messages, { role: 'user', content: text }];
+    setMessages([...history, { role: 'assistant', content: '' }]);   <span class="c">// empty bubble to fill</span>
+    setStatus('streaming');
+    ctrl.current = new AbortController();
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+        signal: ctrl.current.signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      for await (const { event, data } of sseEvents(res)) {
+        if (event === 'token') {
+          pending.current += data.t;
+          raf.current ||= requestAnimationFrame(flush);
+        } else if (event === 'error') throw new Error(data.message);
+      }
+      setStatus('idle');
+    } catch (e) {
+      setStatus(e.name === 'AbortError' ? 'idle' : 'error');   <span class="c">// Stop keeps the partial answer</span>
+    } finally {
+      cancelAnimationFrame(raf.current);
+      flush();                                                  <span class="c">// render the last few tokens</span>
+    }
+  }
+
+  return { messages, status, send, stop: () =&gt; ctrl.current?.abort() };
+}</code></pre>
+<pre><code><span class="c">// Chat.jsx (shape only)</span>
+const { messages, status, send, stop } = useChat();
+&lt;ol aria-live="polite"&gt;{messages.map((m, i) =&gt; &lt;Message key={i} {...m} /&gt;)}&lt;/ol&gt;   <span class="c">// sanitized markdown inside</span>
+{status === 'streaming'
+  ? &lt;button onClick={stop}&gt;Stop&lt;/button&gt;
+  : &lt;Composer onSend={send} /&gt;}
+{status === 'error' &amp;&amp; &lt;button onClick={retryLast}&gt;Retry&lt;/button&gt;}</code></pre>
+
+<h3>Details that separate a senior answer</h3>
+<table>
+<tr><th>Concern</th><th>What to do</th></tr>
+<tr><td>Proxy buffering</td><td>nginx/CDNs may buffer and deliver everything at the end. Send <code>X-Accel-Buffering: no</code> or set <code>proxy_buffering off</code>; turn off compression on that route if it buffers.</td></tr>
+<tr><td>Timeouts</td><td>Long answers can exceed gateway idle timeouts (often 60 s). Raise them for this route, or send a <code>: ping</code> comment line every ~15 s.</td></tr>
+<tr><td>Render performance</td><td>Batch tokens per frame (above). Memoise old messages so only the last bubble re-renders. For very long chats, virtualise the list.</td></tr>
+<tr><td>Half-finished markdown</td><td>Mid-stream text can have an unclosed <code>```</code> fence or <code>**</code>. Use a markdown renderer that tolerates this, or close open fences before rendering. Always sanitize.</td></tr>
+<tr><td>Auto-scroll</td><td>Scroll to bottom only if the user is already near the bottom; don't yank them back while they read older messages.</td></tr>
+<tr><td>Stop / cost</td><td>Abort on the client <i>and</i> propagate to the LLM call on the server, otherwise you keep paying for tokens nobody sees.</td></tr>
+<tr><td>Persistence</td><td>Save the conversation on the server after <code>done</code> (with stop reason and usage). Load history from there, not only from React state.</td></tr>
+<tr><td>Reconnect / refresh mid-answer</td><td>Basic: the partial answer is lost, user retries. Advanced (ChatGPT-like): the server keeps generating into a store keyed by message id, and the client can re-attach and resume from the last event id.</td></tr>
+<tr><td>Accessibility</td><td><code>aria-live="polite"</code> on the list, announce when an answer completes rather than every token, Stop button reachable by keyboard.</td></tr>
+<tr><td>Security</td><td>The API key stays in the BFF. Rate-limit per user, cap message size and history length, and never render model output as raw HTML.</td></tr>
+</table>
+
+<div class="qa"><div class="q">Design the frontend of a ChatGPT-style chat. How do tokens stream?</div><div class="say">The browser POSTs the conversation to our backend with fetch, and the backend calls the LLM with streaming on and re-emits each text delta as a Server-Sent Event on one long HTTP response. I use fetch instead of EventSource because I need POST, a body and an AbortController. On the client I read the body stream, buffer until a full event arrives, and append tokens to the last assistant message, batching state updates once per animation frame so 50 tokens a second doesn't cause 50 renders. A final done event carries the stop reason and token usage; the server saves the conversation and logs cost. Stop aborts the fetch, the server sees the connection close and aborts the LLM call so we stop paying. Around that: turn off proxy buffering, raise idle timeouts, sanitize markdown that may be half-finished, smart auto-scroll, an aria-live region, and the API key never leaves the server.</div></div>
+
+<!-- 12 -->
+<h2 id="day1">12. New-joiner questions to ask in week 1</h2>
+<ol>
+<li>Which model(s) and exact versions do we use, and why that tier? Where is it configured?</li>
+<li>Where do prompts live, and how are they versioned and reviewed?</li>
+<li>Is there an eval set? How do I run it locally and in CI?</li>
+<li>RAG or not? Where are documents indexed, how are they chunked, and how are permissions applied?</li>
+<li>Which tools can the model call, and what can each one change?</li>
+<li>Where are the logs and dashboards for cost, latency and errors? What's the monthly budget?</li>
+<li>Data rules: what can and can't be sent to the provider? Which region? Is PII redacted?</li>
+<li>What's the fallback when the model or provider is down?</li>
+<li>How do we collect user feedback, and who reviews failures?</li>
+</ol>
+
+<!-- 13 -->
+<h2 id="qa">13. 🎤 Interview answers</h2>
+<div class="qa"><div class="q">How do you choose a model for a feature?</div><div class="say">I start from the task and the bar: quality, latency and cost per request at our volume, plus data and compliance limits. I prototype with a strong model to prove it's possible, build a small eval from real examples, then step down to cheaper tiers and keep the cheapest one that passes. If traffic is mixed, I route easy requests to a small model and hard ones to a larger one. I pin the exact model version and only upgrade after re-running the eval.</div></div>
+<div class="qa"><div class="q">RAG or fine-tuning?</div><div class="say">For knowledge, RAG: the documents change, we need citations, and we must filter by the user's permissions. Fine-tuning teaches behaviour or format, not facts, and needs retraining when things change. If the document set is small, I'd even start by putting it in the prompt with caching, and only build RAG when it doesn't fit or gets expensive.</div></div>
+<div class="qa"><div class="q">How do you stop hallucinations?</div><div class="say">You can't remove them completely, so you design around them: ground answers in retrieved documents, require citations and check they exist, explicitly allow "I don't know", use structured output with validation, and measure the hallucination rate in the eval. In the UI, show the sources so users can verify.</div></div>
+<div class="qa"><div class="q">How do you test an LLM feature?</div><div class="say">With evals: a golden set of real, anonymised inputs and expected outcomes, scored by code checks where possible and an LLM judge with a rubric for open-ended answers. It runs on every prompt or model change, in CI, and regressions block the release. Production feedback and failures go back into the set.</div></div>
+<div class="qa"><div class="q">What's prompt injection and how do you defend against it?</div><div class="say">It's when content the model reads, like a user message or a retrieved PDF, contains instructions that try to override ours. Defences: keep that content clearly marked as data, give tools least privilege and enforce the user's permissions inside each tool, require human approval for risky actions, and never give the model secrets. Assume the model can be tricked and limit what it can do.</div></div>
+<div class="qa"><div class="q">How would you build the chat UI as a frontend engineer?</div><div class="say">The browser calls our BFF, never the provider, so the API key, rate limits and logging stay on the server. The BFF streams tokens back, and in React I read the stream, append with functional state updates, and throttle renders with requestAnimationFrame. There's a Stop button using AbortController, retry on errors, sanitized markdown rendering, visible sources, an aria-live region for screen readers, and thumbs up/down that feeds our eval set.</div></div>
+<div class="qa"><div class="q">How do you control cost?</div><div class="say">First estimate it: tokens in and out times price times volume. Then the levers: the smallest model that passes the eval, routing, prompt caching for the stable prefix, fewer and better RAG chunks, a max-tokens cap, the batch API for offline jobs, and per-user limits and budget alerts. I log tokens and cost per request so we can see where money goes.</div></div>
+
+</main>
+</body>
+</html>
