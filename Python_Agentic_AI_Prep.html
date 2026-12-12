@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python &amp; agentic AI: visual prep</title>
+<style>
+  :root{--blue:#2563eb;--blue-bg:#eff6ff;--org:#ea580c;--org-bg:#fff7ed;--grn:#16a34a;--grn-bg:#f0fdf4;--pur:#7c3aed;--pur-bg:#f5f3ff;--red:#dc2626;--red-bg:#fef2f2;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--page:#f8fafc}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--page)}
+  nav{position:fixed;inset:0 auto 0 0;width:260px;overflow:auto;padding:20px 16px;background:#0f172a;color:#cbd5e1;font-size:14px}
+  nav b{color:#fff;display:block;margin:12px 0 6px}
+  nav a{display:block;color:#cbd5e1;text-decoration:none;padding:3px 8px;border-radius:6px} nav a:hover{background:#1e293b;color:#fff}
+  main{margin-left:260px;padding:32px 48px 80px;max-width:1100px}
+  h1{font-size:30px;margin:0 0 4px} h2{font-size:24px;margin:56px 0 12px;padding-top:12px;border-top:2px solid var(--line)} h3{font-size:18px;margin:22px 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0}
+  .key{border-left:4px solid var(--blue);background:var(--blue-bg)} .warn{border-left:4px solid var(--org);background:var(--org-bg)} .good{border-left:4px solid var(--grn);background:var(--grn-bg)} .bad{border-left:4px solid var(--red);background:var(--red-bg)}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px;background:#fff} th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top} th{background:#f1f5f9}
+  code{font-family:Consolas,monospace;font-size:13.5px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:12px 16px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.5;margin:8px 0} pre code{background:none;color:inherit;padding:0}
+  figure{margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px} figcaption{color:var(--muted);font-size:14px;padding:8px 6px 0}
+  svg{width:100%;height:auto;display:block} svg text{font-family:system-ui,sans-serif}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} .grid2>*{min-width:0}
+  .ex{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0} .ex pre{margin:0} .ex p{margin:6px 2px 2px;font-size:14.5px} .ex>b{display:block;margin:2px 2px 6px}
+  .qa{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+  .qa .q{font-weight:700;padding:8px 14px;background:#f1f5f9}
+  .say{padding:10px 14px 10px 16px;border-left:4px solid var(--pur);background:var(--pur-bg)}
+  .say::before{content:"🎤 Say: ";font-weight:700;color:var(--pur)}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0} summary{cursor:pointer;font-weight:600} details[open] summary{color:var(--blue);margin-bottom:6px}
+  .tested{font-size:12.5px;color:var(--grn);font-weight:600} .untested{font-size:12.5px;color:var(--org);font-weight:600}
+  .flow{stroke-dasharray:6 6;animation:dash 1s linear infinite} @keyframes dash{to{stroke-dashoffset:-12}}
+  .step{animation:hl 10s infinite} .s2{animation-delay:2s}.s3{animation-delay:4s}.s4{animation-delay:6s}.s5{animation-delay:8s}
+  @keyframes hl{0%,18%{fill:#fde68a}20%,100%{fill:#fff}}
+  .run{animation:run 6s infinite} .r2{animation-delay:2s}.r3{animation-delay:4s}
+  @keyframes run{0%,30%{fill:#bbf7d0}33%,100%{fill:#e5e7eb}}
+  @media (max-width:900px){nav{display:none}main{margin-left:0;padding:20px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <b>Python fundamentals</b>
+  <a href="#objects">1. Names, objects, mutability</a>
+  <a href="#scope">2. Scope (LEGB) &amp; closures</a>
+  <a href="#gen">3. Iterators &amp; generators</a>
+  <a href="#deco">4. Decorators (retry)</a>
+  <a href="#ctx">5. Context managers</a>
+  <a href="#oop">6. OOP, dataclasses, MRO</a>
+  <a href="#conc">7. GIL, threads, asyncio (animated)</a>
+  <a href="#typing">8. Typing &amp; Pydantic</a>
+  <a href="#rapid">9. InterviewBit rapid-fire</a>
+  <a href="#tricky">10. Tricky outputs</a>
+  <b>Agentic AI</b>
+  <a href="#anatomy">11. Agent anatomy (animated)</a>
+  <a href="#tools">12. Tools from type hints</a>
+  <a href="#loop">13. Agent loop from scratch ★</a>
+  <a href="#memory">14. Memory</a>
+  <a href="#rag">15. RAG in Python</a>
+  <a href="#patterns">16. Workflow &amp; multi-agent patterns</a>
+  <a href="#mcp">17. MCP</a>
+  <a href="#frameworks">18. Frameworks vs raw SDK</a>
+  <a href="#reliable">19. Reliability: retry, breaker, limits, streaming</a>
+  <a href="#evals">20. Evals, observability, safety</a>
+  <b>LLD &amp; projects</b>
+  <a href="#lld">21. LLD machine coding</a>
+  <a href="#rca">22. Your project: Incident RCA Agent</a>
+  <a href="#projects">23. AI project designs</a>
+  <a href="#classic">24. Classic AI/ML basics</a>
+  <a href="#qa">25. 🎤 Interview answers</a>
+</nav>
+<main>
+<h1>Python &amp; agentic AI</h1>
+<p class="sub">Same format as the JS &amp; React page: fundamentals, LLD, projects, and what to say. Python questions follow the <a href="https://www.interviewbit.com/python-interview-questions/">InterviewBit Python list</a> (freshers, experienced, advanced, tricky); classic AI questions follow the <a href="https://www.interviewbit.com/artificial-intelligence-interview-questions/">InterviewBit AI list</a>. <span class="tested">✔ tested</span> code is copied from <code>examples.py</code> in this repo and passes its tests (<code>python examples.py</code>). <span class="untested">⚠ not run</span> code needs a package that wasn't installed.</p>
+
+<!-- 1 -->
+<h2 id="objects">1. Names, objects, mutability</h2>
+<p>In Python, <b>variables are names (labels) bound to objects</b>. Assignment never copies; it attaches another label. What matters is whether the object is <b>mutable</b> (list, dict, set, most objects) or <b>immutable</b> (int, str, tuple, frozenset).</p>
+<figure>
+<svg viewBox="0 0 900 150">
+  <text x="20" y="30" font-size="14" font-weight="700">a = [1, 2]; b = a; b.append(3)</text>
+  <rect x="40" y="55" width="50" height="30" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="58" y="75" font-size="14">a</text>
+  <rect x="40" y="100" width="50" height="30" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="58" y="120" font-size="14">b</text>
+  <line x1="90" y1="70" x2="230" y2="90" stroke="#2563eb" class="flow"/><line x1="90" y1="115" x2="230" y2="95" stroke="#2563eb" class="flow"/>
+  <rect x="230" y="70" width="160" height="40" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="250" y="96" font-size="15" font-family="Consolas">[1, 2, 3]</text>
+  <text x="410" y="96" font-size="13" fill="#6b7280">one list object, two names → a sees the change</text>
+  <text x="480" y="30" font-size="14" font-weight="700">copy.copy (shallow) vs copy.deepcopy</text>
+  <text x="480" y="125" font-size="13" fill="#6b7280">shallow: new outer list, same inner objects</text>
+</svg>
+</figure>
+<table>
+<tr><th>Question</th><th>Short answer</th></tr>
+<tr><td>Pass by value or reference?</td><td>Neither: <b>pass by object reference</b> ("by assignment"). The function gets a new name for the same object. Mutating it is visible to the caller; rebinding the name isn't.</td></tr>
+<tr><td><code>is</code> vs <code>==</code></td><td><code>is</code> = same object (identity); <code>==</code> = equal value (<code>__eq__</code>). Use <code>is</code> only for <code>None</code>, <code>True/False</code> and sentinels.</td></tr>
+<tr><td>Shallow vs deep copy</td><td><code>copy.copy</code>/<code>list(x)</code>/<code>x[:]</code> copy the outer container only; <code>copy.deepcopy</code> copies everything recursively (handles cycles).</td></tr>
+<tr><td>Lists vs tuples</td><td>List: mutable, for collections that change. Tuple: immutable, hashable (if items are), usable as dict keys, for fixed records.</td></tr>
+<tr><td>Memory management</td><td>CPython uses <b>reference counting</b> (freed when the count hits 0) plus a <b>cyclic garbage collector</b> for reference cycles. Objects live in a private heap; small objects use the pymalloc allocator.</td></tr>
+<tr><td>Hashable</td><td>Has a stable <code>__hash__</code> and <code>__eq__</code>. Needed for dict keys and set members. Mutable built-ins aren't hashable.</td></tr>
+</table>
+<div class="ex"><b>The classic bug: mutable default argument</b> <span class="tested">✔ tested</span>
+<pre><code>def add_item_bad(item, bucket=[]):      # the [] is created ONCE, when def runs
+    bucket.append(item)
+    return bucket
+
+def add_item(item, bucket=None):        # fix: None sentinel, new list per call
+    if bucket is None:
+        bucket = []
+    bucket.append(item)
+    return bucket</code></pre>
+<p>Default values are evaluated <b>once</b> when the function is defined, so the same list is shared by every call.</p></div>
+<div class="qa"><div class="q">Why is a mutable default argument dangerous?</div><div class="say">Defaults are evaluated once, when the def statement runs, not on every call. So a list default is one shared object and it keeps growing across calls. The fix is a None default and creating the list inside the function. Same idea in dataclasses: use field(default_factory=list).</div></div>
+
+<!-- 2 -->
+<h2 id="scope">2. Scope (LEGB) &amp; closures</h2>
+<p>Name lookup order: <b>L</b>ocal → <b>E</b>nclosing function → <b>G</b>lobal (module) → <b>B</b>uilt-ins. Assigning to a name makes it local for the whole function, unless you declare <code>global</code> or <code>nonlocal</code>.</p>
+<pre><code>def counter():
+    count = 0
+    def inc():
+        nonlocal count        # without this: UnboundLocalError
+        count += 1
+        return count
+    return inc                # inc "closes over" count: a closure
+
+c = counter(); c(); c()      # 2</code></pre>
+<div class="ex"><b>Late binding in closures (lambda in a loop)</b> <span class="tested">✔ tested</span>
+<pre><code>handlers_bad = [lambda: i for i in range(3)]      # all read i when CALLED -&gt; 2, 2, 2
+handlers = [lambda i=i: i for i in range(3)]      # default arg captures i NOW -&gt; 0, 1, 2</code></pre>
+<p>Closures capture <b>variables, not values</b>. Same bug as <code>var</code> in a JS loop.</p></div>
+<div class="qa"><div class="q">What is a closure and where would you use one?</div><div class="say">A closure is an inner function that remembers variables from the scope where it was defined, even after that outer function returned. Decorators are built on closures, and so are small factories like a counter or a configured retry policy. The gotcha is late binding: it captures the variable, not its value, so lambdas made in a loop all see the last value unless you bind it with a default argument.</div></div>
+
+<!-- 3 -->
+<h2 id="gen">3. Iterators &amp; generators</h2>
+<table>
+<tr><th></th><th>Iterator</th><th>Generator</th></tr>
+<tr><td>What</td><td>Any object with <code>__iter__</code> and <code>__next__</code>; raises <code>StopIteration</code> at the end.</td><td>A function with <code>yield</code>: Python builds the iterator for you and pauses/resumes the function.</td></tr>
+<tr><td>Memory</td><td colspan="2">Both are <b>lazy</b>: one item at a time. Great for big files, streams and LLM token streams.</td></tr>
+<tr><td>Gotcha</td><td colspan="2">Single use: once exhausted, iterating again gives nothing.</td></tr>
+</table>
+<div class="ex"><b>Lazy file reading + overlapping chunks for RAG</b> <span class="tested">✔ tested</span>
+<pre><code>def read_lines(path):
+    with open(path, encoding="utf-8") as f:
+        for line in f:                  # one line in memory at a time
+            yield line.rstrip("\n")
+
+def chunk_words(words, size, overlap):
+    """Split a word list into overlapping chunks (RAG ingestion)."""
+    if not 0 &lt;= overlap &lt; size:
+        raise ValueError("need 0 &lt;= overlap &lt; size")
+    step = size - overlap
+    for start in range(0, max(len(words) - overlap, 1), step):
+        yield words[start:start + size]
+
+# pipeline: nothing runs until something iterates it
+# chunks = (" ".join(c) for c in chunk_words(text.split(), 200, 40))</code></pre>
+<p>Comprehensions: <code>[x*x for x in xs]</code> (list), <code>{k: v for ...}</code> (dict), <code>(x*x for x in xs)</code> (generator expression, lazy).</p></div>
+<div class="qa"><div class="q">Generator vs iterator, and when would you use a generator?</div><div class="say">Every generator is an iterator; a generator is just the easiest way to write one, using yield. I use them when data is big or arrives over time: reading a huge log file line by line, chunking documents for RAG, or passing LLM tokens through a pipeline as they stream, so memory stays flat. The catch is they're single-use.</div></div>
+
+<!-- 4 -->
+<h2 id="deco">4. Decorators</h2>
+<p>A decorator is a function that takes a function and returns a new one. <code>@retry(times=4)</code> above <code>def f</code> means <code>f = retry(times=4)(f)</code>. Uses: retries, timing, logging, caching (<code>functools.lru_cache</code>), auth checks, registering tools.</p>
+<div class="ex"><b>Production retry with exponential backoff + jitter</b> <span class="tested">✔ tested</span>
+<pre><code>def retry(times=3, base=0.5, retry_on=(TimeoutError, ConnectionError), sleep=time.sleep):
+    """Retry with exponential backoff + full jitter. For 429/5xx from an LLM API."""
+    def decorator(fn):
+        @functools.wraps(fn)            # keep fn.__name__ / docstring for logs and tracing
+        def wrapper(*args, **kwargs):
+            for attempt in range(times):
+                try:
+                    return fn(*args, **kwargs)
+                except retry_on:
+                    if attempt == times - 1:
+                        raise           # out of attempts: let the caller see the real error
+                    sleep(random.uniform(0, base * 2 ** attempt))
+        return wrapper
+    return decorator
+
+@retry(times=4)
+def call_model(prompt):
+    ...</code></pre>
+<p><b>Jitter</b> spreads retries out so a thousand clients don't hit the API at the same instant after an outage. <code>functools.wraps</code> keeps the original name for logs and tracing.</p></div>
+<div class="qa"><div class="q">Where have you used decorators in production?</div><div class="say">Retries with exponential backoff and jitter around external API calls, especially LLM calls that return 429 or 5xx; timing and logging; caching with lru_cache; and registering functions, like turning a typed Python function into a tool schema for an agent. I always use functools.wraps so the wrapped function keeps its name and docstring for logs.</div></div>
+
+<!-- 5 -->
+<h2 id="ctx">5. Context managers</h2>
+<p><code>with</code> guarantees setup and cleanup, even on exceptions: files, locks, DB transactions, timers, temporary settings. Write one with a class (<code>__enter__</code>/<code>__exit__</code>) or with <code>@contextlib.contextmanager</code>.</p>
+<div class="ex"><b>Timing an LLM call</b> <span class="tested">✔ tested</span>
+<pre><code>@contextlib.contextmanager
+def timed(label, log):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:                            # runs even if the body raises
+        log.append((label, round(time.perf_counter() - start, 3)))
+
+# with timed("llm_call", log):
+#     answer = call_model(prompt)</code></pre></div>
+
+<!-- 6 -->
+<h2 id="oop">6. OOP, dataclasses, MRO</h2>
+<div class="ex"><b>Dataclasses: less boilerplate for data objects</b> <span class="tested">✔ tested</span>
+<pre><code>@dataclass
+class Message:
+    role: str
+    content: str
+    tokens: int = 0
+
+@dataclass
+class Conversation:
+    messages: list[Message] = field(default_factory=list)   # not = [] (shared!)
+
+    @property
+    def total_tokens(self) -&gt; int:
+        return sum(m.tokens for m in self.messages)
+
+    def __len__(self):
+        return len(self.messages)</code></pre>
+<p><code>@dataclass</code> generates <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code>. <code>@property</code> gives a computed attribute.</p></div>
+<table>
+<tr><th>Concept</th><th>One-liner</th></tr>
+<tr><td><code>self</code> / <code>__init__</code></td><td><code>self</code> is the instance, passed explicitly. <code>__init__</code> initialises an already-created object; <code>__new__</code> creates it (used for immutables, singletons).</td></tr>
+<tr><td>Class vs instance variable</td><td>Class attribute is shared by all instances; assigning <code>self.x = …</code> creates an instance attribute that shadows it. Mutable class attributes are shared bugs.</td></tr>
+<tr><td>Access "modifiers"</td><td>None enforced. <code>_x</code> = internal by convention; <code>__x</code> = name mangling to <code>_Class__x</code> (avoids clashes in subclasses), not real privacy.</td></tr>
+<tr><td>Inheritance &amp; <code>super()</code></td><td><code>super().__init__(...)</code> calls the next class in the MRO, which makes cooperative multiple inheritance work.</td></tr>
+<tr><td>MRO</td><td>Method resolution order, computed with C3 linearisation: <code>Class.__mro__</code>. Left-to-right, children before parents.</td></tr>
+<tr><td>Duck typing / Protocol</td><td>"If it has <code>.read()</code>, it's a file." <code>typing.Protocol</code> lets type checkers verify that structurally. <code>abc.ABC</code> forces subclasses to implement methods.</td></tr>
+<tr><td><code>__slots__</code></td><td>Fixed attribute list, no per-instance <code>__dict__</code>: less memory and slightly faster for millions of objects.</td></tr>
+<tr><td>Dunder methods</td><td><code>__repr__</code>, <code>__eq__</code>, <code>__hash__</code>, <code>__len__</code>, <code>__iter__</code>, <code>__getitem__</code>, <code>__call__</code>, <code>__enter__/__exit__</code> make objects behave like built-ins.</td></tr>
+<tr><td>Descriptors / metaclasses</td><td>Descriptor = object with <code>__get__/__set__</code> controlling attribute access (how <code>property</code> works). Metaclass = class of a class; rarely needed, prefer decorators or <code>__init_subclass__</code>.</td></tr>
+<tr><td><code>issubclass</code> / <code>isinstance</code></td><td>Check class relationships / instance type (both respect ABCs).</td></tr>
+</table>
+
+<!-- 7 -->
+<h2 id="conc">7. GIL, threads, processes, asyncio</h2>
+<p>The <b>GIL</b> (Global Interpreter Lock) lets only one thread run Python bytecode at a time in CPython. It's released during blocking I/O. So threads help I/O-bound work but not CPU-bound work. (Python 3.13+ has an optional free-threaded build, but most production code still assumes the GIL.)</p>
+<table>
+<tr><th>Workload</th><th>Use</th><th>Why</th></tr>
+<tr><td>Many network calls (LLM APIs, HTTP, DB)</td><td><b>asyncio</b> (or threads)</td><td>Thousands of waits on one thread, cheap context switches.</td></tr>
+<tr><td>Blocking library you can't make async</td><td><code>ThreadPoolExecutor</code> / <code>asyncio.to_thread</code></td><td>GIL is released while it waits.</td></tr>
+<tr><td>CPU-heavy (parsing, embeddings on CPU, image work)</td><td><code>ProcessPoolExecutor</code> / multiprocessing</td><td>Separate processes, separate GILs, real parallelism.</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 900 200">
+  <text x="20" y="25" font-size="14" font-weight="700">asyncio: one thread, the event loop switches at every await</text>
+  <text x="20" y="62" font-size="13">task A: ask LLM</text><text x="20" y="102" font-size="13">task B: ask LLM</text><text x="20" y="142" font-size="13">task C: ask LLM</text>
+  <rect x="150" y="45" width="80" height="26" rx="5" class="run"/><rect x="230" y="45" width="300" height="26" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-dasharray="4 3"/><text x="300" y="63" font-size="12">awaiting network…</text><rect x="530" y="45" width="60" height="26" rx="5" class="run r3"/>
+  <rect x="230" y="85" width="80" height="26" rx="5" class="run r2"/><rect x="310" y="85" width="300" height="26" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-dasharray="4 3"/><text x="380" y="103" font-size="12">awaiting network…</text><rect x="610" y="85" width="60" height="26" rx="5" class="run r3"/>
+  <rect x="310" y="125" width="80" height="26" rx="5" class="run r3"/><rect x="390" y="125" width="300" height="26" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-dasharray="4 3"/><text x="460" y="143" font-size="12">awaiting network…</text><rect x="690" y="125" width="60" height="26" rx="5" class="run"/>
+  <text x="150" y="185" font-size="13" fill="#6b7280">green = running Python code (only one at a time) · orange = waiting, costs nothing · total ≈ one call, not three</text>
+</svg>
+<figcaption>Three LLM calls overlap their waiting time.</figcaption>
+</figure>
+<div class="ex"><b>Call an LLM for 100 prompts, max 5 at a time, with a timeout each</b> <span class="tested">✔ tested</span>
+<pre><code>async def bounded_gather(coros, limit):
+    """Run coroutines concurrently, at most `limit` at once; results keep input order."""
+    sem = asyncio.Semaphore(limit)
+
+    async def run(coro):
+        async with sem:
+            return await coro
+
+    return await asyncio.gather(*(run(c) for c in coros))
+
+async def ask_all(prompts, call, limit=5, timeout=30):
+    async def one(p):
+        async with asyncio.timeout(timeout):          # Python 3.11+
+            return await call(p)
+    return await bounded_gather([one(p) for p in prompts], limit)</code></pre>
+<p>The semaphore respects the provider's rate limit; <code>gather</code> keeps results in input order. Add <code>return_exceptions=True</code> to get errors back instead of failing the batch. <code>asyncio.TaskGroup</code> (3.11+) cancels siblings when one fails.</p></div>
+<div class="qa"><div class="q">What is the GIL, and multiprocessing vs multithreading vs asyncio?</div><div class="say">The GIL means one thread runs Python bytecode at a time in CPython, but it's released during I/O. So for I/O-bound work like calling LLM APIs, threads or asyncio work well; asyncio scales to thousands of concurrent calls on one thread, and I cap concurrency with a semaphore to stay under rate limits. For CPU-bound work I use processes, which each have their own GIL. A common mistake is a blocking call inside async code, which freezes the whole loop; I wrap those with asyncio.to_thread.</div></div>
+
+<!-- 8 -->
+<h2 id="typing">8. Typing &amp; Pydantic (structured output)</h2>
+<p>Type hints (<code>list[str]</code>, <code>dict[str, int]</code>, <code>str | None</code>, <code>Literal</code>, <code>TypedDict</code>) are not enforced at runtime; mypy/pyright check them. <b>Pydantic</b> validates at runtime, which is exactly what you need at a trust boundary such as API input or <b>LLM output</b>.</p>
+<div class="ex"><b>Validate what the model returned</b> <span class="untested">⚠ not run (needs pydantic v2)</span>
+<pre><code>from typing import Literal
+from pydantic import BaseModel, Field, ValidationError
+
+class Triage(BaseModel):
+    category: Literal["billing", "bug", "how_to", "other"]
+    urgency: int = Field(ge=1, le=5)
+    summary: str = Field(max_length=200)
+
+def parse_triage(raw_json: str) -> Triage | None:
+    try:
+        return Triage.model_validate_json(raw_json)
+    except ValidationError as e:
+        log.warning("bad model output: %s", e)   # retry once with the error in the prompt, then fall back
+        return None
+
+schema = Triage.model_json_schema()               # pass as a tool input_schema / structured-output schema</code></pre></div>
+
+<!-- 9 -->
+<h2 id="rapid">9. InterviewBit rapid-fire (one or two lines each)</h2>
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Dynamically typed? Interpreted?</td><td>Types belong to objects and are checked at runtime. Source is compiled to bytecode (<code>.pyc</code>, cached in <code>__pycache__</code>) and run by the CPython virtual machine.</td></tr>
+<tr><td>PEP 8</td><td>The style guide: 4-space indent, snake_case functions, CapWords classes, line length. Enforced with ruff/black.</td></tr>
+<tr><td>Module vs package</td><td>Module = one <code>.py</code> file; package = a directory of modules (with <code>__init__.py</code>).</td></tr>
+<tr><td>Namespaces</td><td>Dicts mapping names to objects: built-in, global (module), local (function), enclosing. Prevent name clashes.</td></tr>
+<tr><td><code>*args, **kwargs</code></td><td>Collect extra positional args as a tuple and keyword args as a dict; also used to forward arguments in decorators.</td></tr>
+<tr><td>Lambda</td><td>Anonymous one-expression function: <code>sorted(users, key=lambda u: u.age)</code>.</td></tr>
+<tr><td>Slicing, negative index</td><td><code>s[start:stop:step]</code>, stop excluded; <code>s[-1]</code> last item; <code>s[::-1]</code> reversed copy.</td></tr>
+<tr><td><code>pass</code>, <code>break</code>, <code>continue</code></td><td>Do nothing (placeholder) / leave the loop / skip to the next iteration.</td></tr>
+<tr><td>Pickling</td><td>Serialise Python objects to bytes (<code>pickle.dumps</code>). <b>Never unpickle untrusted data</b>: it can run code. Use JSON across services.</td></tr>
+<tr><td><code>range</code> vs <code>xrange</code></td><td><code>xrange</code> was Python 2; Python 3's <code>range</code> is lazy already.</td></tr>
+<tr><td>Arrays vs lists</td><td><code>array.array</code>/NumPy store one numeric type compactly; lists hold any objects. NumPy is vectorised: much faster for math.</td></tr>
+<tr><td><code>help()</code>, <code>dir()</code>, docstrings</td><td>Show documentation / list attributes. Docstring = first string literal in a module, class or function (<code>__doc__</code>).</td></tr>
+<tr><td>Unit tests</td><td><code>unittest</code> built in; <code>pytest</code> is the norm (plain asserts, fixtures, parametrize). Mock external APIs.</td></tr>
+<tr><td><code>if __name__ == "__main__":</code></td><td>Runs only when the file is executed directly, not when imported.</td></tr>
+<tr><td>PYTHONPATH, pip, venv</td><td>Extra import paths / package installer / isolated environment per project (<code>python -m venv .venv</code>). Pin dependencies (requirements.txt, uv/poetry lock).</td></tr>
+<tr><td>Scripts</td><td>Shebang <code>#!/usr/bin/env python3</code> + <code>chmod +x</code>; <code>argparse</code> for arguments; <code>os.environ</code> for config; <code>subprocess.run([...], check=True)</code>; <code>logging</code> not print; <code>sys.exit(1)</code> on failure.</td></tr>
+<tr><td><code>dict.get</code> vs <code>d[key]</code></td><td><code>get</code> returns None/default; indexing raises <code>KeyError</code>. <code>collections.defaultdict</code> and <code>Counter</code> save boilerplate.</td></tr>
+<tr><td>Static analysis</td><td>ruff/flake8 (lint), mypy/pyright (types), bandit (security).</td></tr>
+<tr><td>Pandas / NumPy</td><td>DataFrame = labelled 2D table; merge/concat/join to combine; <code>isna()</code>, <code>fillna()</code>, <code>dropna()</code> for missing values. NumPy arrays = typed, contiguous, vectorised.</td></tr>
+</table>
+
+<!-- 10 -->
+<h2 id="tricky">10. Tricky outputs</h2>
+<pre><code>grid = [[0] * 3] * 3; grid[0][0] = 1
+print(grid)          # [[1,0,0],[1,0,0],[1,0,0]]  same inner list 3 times → [[0]*3 for _ in range(3)]
+
+g = (x for x in range(3)); list(g)
+print(list(g))       # []  generators are single-use
+
+def f():
+    try: return "try"
+    finally: return "finally"
+print(f())           # finally  (return in finally overrides; don't do it)
+
+a = [1, 2]; b = a; b += [3]
+print(a)             # [1, 2, 3]  += on a list mutates in place
+t1 = (1, 2); t2 = t1; t2 += (3,)
+print(t1)            # (1, 2)     tuples are immutable, += makes a new tuple
+x = [1]; y = x; x = x + [2]
+print(y)             # [1]        x + [..] makes a new list; += would mutate
+
+print(0.1 + 0.2 == 0.3)        # False → math.isclose, or Decimal for money
+print(1 < 2 < 3, 1 < 3 > 2)    # True True  chained: (1<2) and (2<3)
+
+for x in items:                # removing while iterating skips elements
+    if bad(x): items.remove(x) # → items = [x for x in items if not bad(x)]</code></pre>
+<p class="tested">✔ the first six outputs are asserted in examples.py</p>
+
+<!-- 11 -->
+<h2 id="anatomy">11. Agent anatomy</h2>
+<p>An <b>agent</b> is an LLM in a loop that decides which tools to call, sees the results, and repeats until the goal is met. A <b>workflow</b> is the same building blocks with steps <i>you</i> code. Prefer workflows when the steps are known.</p>
+<figure>
+<svg viewBox="0 0 900 260">
+  <rect x="360" y="100" width="180" height="60" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="405" y="127" font-size="15" font-weight="700">LLM (brain)</text><text x="388" y="147" font-size="12">reason, plan, pick a tool</text>
+  <rect x="40" y="20" width="200" height="50" rx="10" class="step" stroke="#2563eb"/><text x="55" y="42" font-size="13" font-weight="700">Goal + instructions</text><text x="55" y="60" font-size="12">system prompt, task</text>
+  <rect x="660" y="20" width="200" height="50" rx="10" class="step s2" stroke="#16a34a"/><text x="675" y="42" font-size="13" font-weight="700">Tools</text><text x="675" y="60" font-size="12">APIs, DB, search, code run</text>
+  <rect x="660" y="190" width="200" height="50" rx="10" class="step s3" stroke="#16a34a"/><text x="675" y="212" font-size="13" font-weight="700">Observations</text><text x="675" y="230" font-size="12">tool results back in context</text>
+  <rect x="40" y="190" width="200" height="50" rx="10" class="step s4" stroke="#ea580c"/><text x="55" y="212" font-size="13" font-weight="700">Memory</text><text x="55" y="230" font-size="12">history, summaries, vector store</text>
+  <rect x="360" y="20" width="180" height="50" rx="10" class="step s5" stroke="#dc2626"/><text x="375" y="42" font-size="13" font-weight="700">Guardrails</text><text x="375" y="60" font-size="12">step cap, approvals, checks</text>
+  <line x1="240" y1="45" x2="360" y2="115" stroke="#2563eb" class="flow"/>
+  <line x1="540" y1="115" x2="660" y2="50" stroke="#16a34a" class="flow"/>
+  <line x1="760" y1="70" x2="760" y2="190" stroke="#16a34a" class="flow"/>
+  <line x1="660" y1="215" x2="540" y2="150" stroke="#16a34a" class="flow"/>
+  <line x1="240" y1="215" x2="360" y2="150" stroke="#ea580c" class="flow"/>
+  <line x1="450" y1="70" x2="450" y2="100" stroke="#dc2626" class="flow"/>
+</svg>
+<figcaption>Goal → LLM picks a tool → your code runs it → the result goes back → repeat. Guardrails sit around the loop.</figcaption>
+</figure>
+
+<!-- 12 -->
+<h2 id="tools">12. Tools from type hints</h2>
+<p>A tool is a <b>name, a description and a JSON schema</b> for its inputs. Writing schemas by hand drifts from the code, so generate them from the function signature (frameworks do this for you; here is how).</p>
+<div class="ex"><b>Tool registry decorator</b> <span class="tested">✔ tested</span>
+<pre><code>TOOLS = {}
+PY_TO_JSON = {str: "string", int: "integer", float: "number", bool: "boolean"}
+
+def tool(fn):
+    """Register fn as an LLM tool; build the JSON schema from its type hints."""
+    sig = inspect.signature(fn)
+    props, required = {}, []
+    for name, p in sig.parameters.items():
+        props[name] = {"type": PY_TO_JSON[p.annotation]}
+        if p.default is inspect.Parameter.empty:
+            required.append(name)
+    TOOLS[fn.__name__] = {
+        "fn": fn,
+        "schema": {
+            "name": fn.__name__,
+            "description": inspect.getdoc(fn) or "",
+            "input_schema": {"type": "object", "properties": props, "required": required},
+        },
+    }
+    return fn
+
+@tool
+def get_order_status(order_id: str) -&gt; str:
+    """Look up the shipping status of an order by its id."""
+    return json.dumps({"order_id": order_id, "status": "shipped"})</code></pre>
+<p>The docstring becomes the description the model reads to decide when to call it, so write it for the model: what it does, when to use it, what it returns.</p></div>
+
+<!-- 13 -->
+<h2 id="loop">13. Agent loop from scratch ★</h2>
+<div class="ex"><b>The whole agent, no framework</b> <span class="tested">✔ tested (with a fake client shaped like the SDK)</span>
+<pre><code>def run_agent(client, model, user_msg, system="", max_steps=8):
+    """Minimal agent loop on the Anthropic Messages API shape:
+    call model -&gt; if it asks for tools, run them -&gt; send results back -&gt; repeat."""
+    messages = [{"role": "user", "content": user_msg}]
+    schemas = [t["schema"] for t in TOOLS.values()]
+    for _ in range(max_steps):                         # hard cap: no infinite loops
+        resp = client.messages.create(
+            model=model, max_tokens=1024, system=system, tools=schemas, messages=messages,
+        )
+        messages.append({"role": "assistant", "content": resp.content})
+        if resp.stop_reason != "tool_use":
+            return "".join(b.text for b in resp.content if b.type == "text")
+        results = []
+        for block in resp.content:
+            if block.type != "tool_use":
+                continue
+            entry = TOOLS.get(block.name)
+            try:
+                if entry is None:
+                    raise KeyError(f"unknown tool {block.name}")
+                output, is_error = entry["fn"](**block.input), False
+            except Exception as e:                     # tell the model; let it recover
+                output, is_error = f"error: {e}", True
+            results.append({"type": "tool_result", "tool_use_id": block.id,
+                            "content": output, "is_error": is_error})
+        messages.append({"role": "user", "content": results})
+    raise RuntimeError("agent hit max_steps without finishing")</code></pre>
+<pre><code><span style="color:#94a3b8"># real use (pip install anthropic; key from ANTHROPIC_API_KEY)</span>
+import anthropic
+client = anthropic.Anthropic()
+print(run_agent(client, "claude-sonnet-5-5", "Where is order 42?"))</code></pre>
+<p>Key points: the <b>assistant turn goes back into history unchanged</b>; each <code>tool_result</code> refers to its <code>tool_use_id</code>; tool errors are sent back as <code>is_error</code> so the model can recover; a hard step cap prevents runaway loops and bills.</p></div>
+<div class="qa"><div class="q">Walk me through how an agent works under the hood.</div><div class="say">It's a loop. I send the conversation plus tool schemas to the model. If the stop reason is tool_use, the response contains one or more tool calls with ids and JSON inputs. My code validates the input, runs the function with the user's permissions, and sends back tool_result blocks with the same ids, including errors flagged as is_error so the model can try another way. I append the assistant turn and the results to the history and call the model again, until it answers in text. Around the loop I put a step cap, timeouts, a token budget and human approval for risky actions.</div></div>
+
+<!-- 14 -->
+<h2 id="memory">14. Memory</h2>
+<table>
+<tr><th>Type</th><th>What it is</th><th>How</th></tr>
+<tr><td>Short-term</td><td>The messages in this conversation</td><td>Send the history each call; trim or summarise when it grows.</td></tr>
+<tr><td>Summary</td><td>Older turns compressed</td><td>Every N turns, ask a small model to summarise; keep summary + recent turns.</td></tr>
+<tr><td>Long-term</td><td>Facts across sessions (user preferences, past tickets)</td><td>Store in a DB or vector store; retrieve the relevant ones per request.</td></tr>
+<tr><td>Scratchpad / state</td><td>Plan, to-do list, intermediate results</td><td>A file or state object the agent reads and updates via tools.</td></tr>
+</table>
+<div class="ex"><b>Trim history to a token budget</b> <span class="tested">✔ tested</span>
+<pre><code>def approx_tokens(text):
+    return math.ceil(len(text) / 4)                    # shortcut: ~4 chars/token; use the API's token counter for billing-grade numbers
+
+def trim_history(messages, budget):
+    """Keep the newest messages that fit in `budget` tokens; always keep the first (task) message."""
+    first, rest = messages[0], messages[1:]
+    used = approx_tokens(first["content"])
+    kept = []
+    for m in reversed(rest):
+        t = approx_tokens(m["content"])
+        if used + t &gt; budget:
+            break
+        kept.append(m)
+        used += t
+    return [first] + kept[::-1]</code></pre>
+<p>Trimming must not split a tool call from its tool result; trim at turn boundaries.</p></div>
+
+<!-- 15 -->
+<h2 id="rag">15. RAG in Python</h2>
+<p>Ingest: load → <b>chunk</b> (section 3) → <b>embed</b> → store with metadata. Query: embed the question → top-k similar chunks (filtered by the user's permissions) → put them in the prompt with ids → answer with citations.</p>
+<div class="ex"><b>A vector store in 25 lines (to explain the idea)</b> <span class="tested">✔ tested</span>
+<pre><code>def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))
+    return dot / (na * nb) if na and nb else 0.0
+
+class VectorStore:
+    def __init__(self, embed):
+        self.embed = embed                              # text -&gt; list[float] (an embeddings API)
+        self.items = []                                 # (vector, text, metadata)
+
+    def add(self, text, **meta):
+        self.items.append((self.embed(text), text, meta))
+
+    def search(self, query, k=3, where=None):
+        q = self.embed(query)
+        hits = [(cosine(q, v), t, m) for v, t, m in self.items
+                if not where or all(m.get(key) == val for key, val in where.items())]
+        return sorted(hits, key=lambda h: h[0], reverse=True)[:k]</code></pre>
+<p>In production: pgvector, OpenSearch, Qdrant or similar; <b>hybrid search</b> (vector + keyword BM25) and a <b>reranker</b> improve recall a lot. Filter by permissions <i>inside</i> the search, before the model sees anything.</p></div>
+<div class="qa"><div class="q">Your RAG bot gives wrong answers. How do you debug it?</div><div class="say">First I separate retrieval from generation. For failing questions I check whether the right chunk was in the top-k at all. If not, it's a retrieval problem: chunk size and overlap, missing metadata, add keyword search alongside vectors, add a reranker, or rewrite the query. If the right chunk was there and the answer is still wrong, it's the prompt or model: tell it to answer only from the context, cite chunk ids, and say "I don't know" otherwise. I track both with an eval: retrieval hit rate and answer correctness.</div></div>
+
+<!-- 16 -->
+<h2 id="patterns">16. Workflow &amp; multi-agent patterns</h2>
+<figure>
+<svg viewBox="0 0 900 250">
+  <g font-size="12">
+  <text x="10" y="20" font-size="13" font-weight="700">Prompt chaining</text>
+  <rect x="10" y="30" width="70" height="30" rx="6" class="step" stroke="#2563eb"/><text x="22" y="50">outline</text>
+  <line x1="80" y1="45" x2="110" y2="45" stroke="#2563eb" class="flow"/>
+  <rect x="110" y="30" width="60" height="30" rx="6" class="step s2" stroke="#2563eb"/><text x="122" y="50">check</text>
+  <line x1="170" y1="45" x2="200" y2="45" stroke="#2563eb" class="flow"/>
+  <rect x="200" y="30" width="60" height="30" rx="6" class="step s3" stroke="#2563eb"/><text x="212" y="50">write</text>
+
+  <text x="320" y="20" font-size="13" font-weight="700">Routing</text>
+  <rect x="320" y="30" width="80" height="30" rx="6" fill="#f5f3ff" stroke="#7c3aed"/><text x="330" y="50">classifier</text>
+  <line x1="400" y1="45" x2="450" y2="20" stroke="#7c3aed" class="flow"/><line x1="400" y1="45" x2="450" y2="45" stroke="#7c3aed" class="flow"/><line x1="400" y1="45" x2="450" y2="70" stroke="#7c3aed" class="flow"/>
+  <text x="455" y="24">billing (small model)</text><text x="455" y="49">bug (tools)</text><text x="455" y="74">hard → big model</text>
+
+  <text x="640" y="20" font-size="13" font-weight="700">Parallelization</text>
+  <rect x="640" y="30" width="60" height="30" rx="6" fill="#fff" stroke="#16a34a"/><text x="652" y="50">split</text>
+  <line x1="700" y1="45" x2="740" y2="25" stroke="#16a34a" class="flow"/><line x1="700" y1="45" x2="740" y2="65" stroke="#16a34a" class="flow"/>
+  <text x="745" y="29">check A</text><text x="745" y="69">check B</text>
+  <line x1="800" y1="25" x2="840" y2="45" stroke="#16a34a" class="flow"/><line x1="800" y1="65" x2="840" y2="45" stroke="#16a34a" class="flow"/><text x="845" y="49">vote</text>
+
+  <text x="10" y="130" font-size="13" font-weight="700">Orchestrator–workers</text>
+  <rect x="10" y="145" width="100" height="34" rx="6" fill="#f5f3ff" stroke="#7c3aed"/><text x="20" y="167">orchestrator</text>
+  <line x1="110" y1="162" x2="160" y2="140" stroke="#7c3aed" class="flow"/><line x1="110" y1="162" x2="160" y2="162" stroke="#7c3aed" class="flow"/><line x1="110" y1="162" x2="160" y2="186" stroke="#7c3aed" class="flow"/>
+  <rect x="160" y="128" width="70" height="22" rx="5" class="step s2" stroke="#16a34a"/><text x="168" y="144">worker 1</text>
+  <rect x="160" y="152" width="70" height="22" rx="5" class="step s3" stroke="#16a34a"/><text x="168" y="168">worker 2</text>
+  <rect x="160" y="176" width="70" height="22" rx="5" class="step s4" stroke="#16a34a"/><text x="168" y="192">worker 3</text>
+  <text x="10" y="220">plans subtasks at runtime, merges results</text>
+
+  <text x="320" y="130" font-size="13" font-weight="700">Evaluator–optimizer</text>
+  <rect x="320" y="145" width="90" height="34" rx="6" class="step" stroke="#2563eb"/><text x="333" y="167">generator</text>
+  <rect x="480" y="145" width="90" height="34" rx="6" class="step s3" stroke="#ea580c"/><text x="495" y="167">evaluator</text>
+  <path d="M410 155 L480 155" stroke="#2563eb" class="flow"/><path d="M480 172 L410 172" stroke="#ea580c" class="flow"/>
+  <text x="320" y="210">draft → critique → revise, until it passes</text>
+
+  <text x="640" y="130" font-size="13" font-weight="700">Autonomous agent</text>
+  <circle cx="700" cy="170" r="28" fill="#f5f3ff" stroke="#7c3aed"/><text x="684" y="174">LLM</text>
+  <path d="M728 160 C800 120, 820 220, 728 182" fill="none" stroke="#16a34a" class="flow"/><text x="800" y="174">tools</text>
+  <text x="640" y="220">open-ended; most flexible, least predictable</text>
+  </g>
+</svg>
+<figcaption>Patterns from simplest (left/top) to most autonomous. Pick the simplest one that works.</figcaption>
+</figure>
+<table>
+<tr><th>Pattern</th><th>Use when</th><th>Example</th></tr>
+<tr><td>Prompt chaining</td><td>Task splits into fixed steps; check between steps</td><td>Extract → validate → write the email</td></tr>
+<tr><td>Routing</td><td>Inputs fall into distinct types</td><td>Support ticket → billing / bug / how-to handler, cheap model for easy ones</td></tr>
+<tr><td>Parallelization</td><td>Independent subtasks, or votes for confidence</td><td>Run safety check and answer at the same time</td></tr>
+<tr><td>Orchestrator–workers</td><td>Subtasks unknown until runtime</td><td>"Fix this bug" across several files</td></tr>
+<tr><td>Evaluator–optimizer</td><td>Clear quality criteria; iteration helps</td><td>Translation, code that must pass tests</td></tr>
+<tr><td>Multi-agent</td><td>Separate contexts or permissions help (research in parallel, a reviewer)</td><td>Lead agent + sub-agents each with clean context; costs more tokens</td></tr>
+</table>
+<div class="qa"><div class="q">When would you NOT use an agent?</div><div class="say">When the steps are known in advance. A fixed workflow, like classify then retrieve then answer, is cheaper, faster, easier to test and more predictable. I reach for an autonomous agent only when the path really depends on what it finds, like debugging or open research, and then I add step caps, budgets and approvals. Multi-agent setups help when sub-tasks need separate context or permissions, but they multiply token cost, so they need to earn it.</div></div>
+
+<!-- 17 -->
+<h2 id="mcp">17. MCP (Model Context Protocol)</h2>
+<p>An open protocol for connecting AI apps to tools and data. A <b>server</b> exposes <b>tools</b> (actions), <b>resources</b> (readable data) and <b>prompts</b>; a <b>client</b> (Claude Desktop/Code, IDEs, your agent) discovers and calls them over stdio or HTTP. Write the GitHub or Jira integration once and every MCP client can use it, instead of one custom integration per app.</p>
+<div class="ex"><b>A tiny MCP server</b> <span class="untested">⚠ not run (needs the mcp package)</span>
+<pre><code>from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("orders")
+
+@mcp.tool()
+def get_order_status(order_id: str) -> str:
+    """Look up the shipping status of an order by its id."""
+    return lookup(order_id)
+
+if __name__ == "__main__":
+    mcp.run()          # stdio by default; a client launches this process</code></pre>
+<p>Security: an MCP server runs with your credentials. Only install trusted servers, scope tokens to read-only where possible, and treat tool output as untrusted (prompt injection).</p></div>
+
+<!-- 18 -->
+<h2 id="frameworks">18. Frameworks vs raw SDK</h2>
+<table>
+<tr><th>Option</th><th>Good for</th><th>Watch out</th></tr>
+<tr><td>Raw provider SDK (section 13)</td><td>Full control, easy to debug, few dependencies</td><td>You write retries, tracing, state yourself</td></tr>
+<tr><td>LangGraph</td><td>Explicit state machines/graphs, checkpoints, human-in-the-loop</td><td>Learning curve; more abstraction</td></tr>
+<tr><td>LangChain</td><td>Many integrations (loaders, vector stores)</td><td>Layers can hide the actual prompt</td></tr>
+<tr><td>LlamaIndex</td><td>RAG pipelines: ingestion, indexing, retrieval</td><td>Less about general agents</td></tr>
+<tr><td>Claude Agent SDK / OpenAI Agents SDK</td><td>Production agent harness from the model provider (tools, sub-agents, context handling)</td><td>Tied to that provider's way of working</td></tr>
+<tr><td>CrewAI / AutoGen</td><td>Role-based multi-agent prototypes</td><td>Harder to make predictable</td></tr>
+</table>
+<p><b>What to say:</b> "I start with the raw SDK to understand the loop, then adopt a framework when it removes real work, like LangGraph for checkpoints and human approval, and I always make sure I can see the exact prompt and tool calls in traces."</p>
+
+<!-- 19 -->
+<h2 id="reliable">19. Reliability: retry, circuit breaker, rate limit, streaming</h2>
+<div class="grid2">
+<div class="ex"><b>Circuit breaker: fail fast, switch to a fallback</b> <span class="tested">✔ tested</span>
+<pre><code>class CircuitBreaker:
+    """After `threshold` failures in a row, fail fast for `cooldown` seconds, then try once."""
+    def __init__(self, threshold=3, cooldown=30, clock=time.monotonic):
+        self.threshold, self.cooldown, self.clock = threshold, cooldown, clock
+        self.failures, self.opened_at = 0, None
+
+    def call(self, fn, *args, **kwargs):
+        if self.opened_at is not None:
+            if self.clock() - self.opened_at &lt; self.cooldown:
+                raise RuntimeError("circuit open: use fallback model")
+            self.opened_at = None                      # half-open: allow one trial call
+        try:
+            result = fn(*args, **kwargs)
+        except Exception:
+            self.failures += 1
+            if self.failures &gt;= self.threshold:
+                self.opened_at = self.clock()
+            raise
+        self.failures = 0
+        return result</code></pre></div>
+<div class="ex"><b>Token bucket: per-user rate limit</b> <span class="tested">✔ tested</span>
+<pre><code>class TokenBucket:
+    """Allow `rate` requests/sec with bursts up to `capacity`. Clock is injectable for tests."""
+    def __init__(self, rate, capacity, clock=time.monotonic):
+        self.rate, self.capacity, self.clock = rate, capacity, clock
+        self.tokens, self.last = capacity, clock()
+
+    def allow(self, cost=1):
+        now = self.clock()
+        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens &gt;= cost:
+            self.tokens -= cost
+            return True
+        return False</code></pre></div>
+</div>
+<div class="ex"><b>Streaming tokens through an async generator</b> <span class="tested">✔ tested</span>
+<pre><code>async def fake_llm_stream(text):
+    for word in text.split():
+        await asyncio.sleep(0)                         # a real client awaits the network here
+        yield word + " "
+
+async def collect(stream, on_token):
+    parts = []
+    async for tok in stream:
+        on_token(tok)                                  # e.g. write an SSE event to the client
+        parts.append(tok)
+    return "".join(parts)                              # full text to save and log</code></pre>
+<p>In FastAPI, return a <code>StreamingResponse</code> of SSE lines from this generator; the frontend side is in the applied AI page, section 11b.</p></div>
+
+<!-- 20 -->
+<h2 id="evals">20. Evals, observability, safety for agents</h2>
+<div class="grid2">
+<div class="card"><b>Evals</b>
+<ul style="margin:6px 0">
+<li><b>Final outcome:</b> did it solve the task? (exact check, unit tests, or LLM judge with rubric)</li>
+<li><b>Trajectory:</b> right tools, sensible order, no loops, number of steps</li>
+<li><b>Cost &amp; latency</b> per task</li>
+<li>Golden set from real cases + past failures; run in CI on every prompt/model/tool change</li>
+</ul></div>
+<div class="card"><b>Observability</b>
+<ul style="margin:6px 0">
+<li>Trace every step: prompt version, model, tool name + input + output, tokens, latency</li>
+<li>OpenTelemetry, Langfuse, LangSmith or similar</li>
+<li>Alerts on cost per task, error rate, step-cap hits</li>
+</ul></div>
+<div class="card bad"><b>Safety</b>
+<ul style="margin:6px 0">
+<li><b>Prompt injection</b> via tool output (web pages, logs, emails): mark it as untrusted data; never let it widen permissions</li>
+<li>Least-privilege tools (read-only by default), user's permissions inside each tool</li>
+<li>Human approval for irreversible actions</li>
+<li>Redact secrets/PII before sending to the model</li>
+<li>Sandbox any code the agent runs (container, no network, time limit)</li>
+</ul></div>
+<div class="card"><b>Cost control</b>
+<ul style="margin:6px 0">
+<li>Step cap and token budget per task</li>
+<li>Small model for routing and simple steps</li>
+<li>Prompt caching for the long, stable system prompt and tool list</li>
+</ul></div>
+</div>
+
+<!-- 21 -->
+<h2 id="lld">21. LLD machine coding (Python)</h2>
+<p>How to approach any machine-coding round: <b>clarify</b> (inputs, limits, concurrency?) → <b>interface first</b> (class + method names) → <b>simplest correct version</b> → <b>tests</b> → then extend (thread-safety, persistence, async).</p>
+<div class="ex"><b>LRU cache, O(1) get/put</b> <span class="tested">✔ tested</span>
+<pre><code>class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.data = OrderedDict()
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)                     # mark as most recently used
+        return self.data[key]
+
+    def put(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) &gt; self.capacity:
+            self.data.popitem(last=False)              # evict least recently used</code></pre>
+<p>Without <code>OrderedDict</code>: a dict of key → node plus a doubly linked list (head = newest, tail = oldest). Thread-safe version: wrap get/put in a <code>threading.Lock</code>.</p></div>
+<table>
+<tr><th>Problem</th><th>Core idea</th><th>Where on this page</th></tr>
+<tr><td>Retry decorator with backoff</td><td>Closure + loop + jittered sleep; re-raise on last attempt</td><td>§4</td></tr>
+<tr><td>Rate limiter</td><td>Token bucket (bursts) or sliding window log (strict); inject the clock to test</td><td>§19</td></tr>
+<tr><td>Circuit breaker</td><td>closed → open after N failures → half-open trial</td><td>§19</td></tr>
+<tr><td>Concurrency-limited batch caller</td><td>asyncio.Semaphore + gather, timeouts</td><td>§7</td></tr>
+<tr><td>Tool registry / plugin system</td><td>Decorator + dict + inspect.signature</td><td>§12</td></tr>
+<tr><td>Agent loop</td><td>Messages list, stop reason, tool dispatch, step cap</td><td>§13</td></tr>
+<tr><td>Conversation memory</td><td>Token budget, keep first + newest, summarise the middle</td><td>§14</td></tr>
+<tr><td>Vector store / semantic search</td><td>Cosine similarity, top-k, metadata filter</td><td>§15</td></tr>
+<tr><td>Text chunker</td><td>Generator with size + overlap, validate args</td><td>§3</td></tr>
+<tr><td>Pub/sub event bus</td><td><code>defaultdict(list)</code> of topic → callbacks; <code>subscribe</code> returns an unsubscribe function</td><td>—</td></tr>
+<tr><td>Task queue with workers</td><td><code>asyncio.Queue</code> + N worker tasks + <code>queue.join()</code>; retries and dead-letter list</td><td>—</td></tr>
+<tr><td>InterviewBit coding set</td><td>Two Sum (dict of seen), valid parentheses (stack), longest unique substring (sliding window + dict), merge intervals (sort + merge), group anagrams (dict of sorted word), top-K (Counter.most_common / heapq), level order (deque BFS), cycle (slow/fast pointers), flatten dict (recursion with prefix), most frequent word in a huge file (stream lines + Counter)</td><td>—</td></tr>
+</table>
+
+<!-- 22 -->
+<h2 id="rca">22. Your project: Incident RCA Agent</h2>
+<p>Your agent project (<code>github.com/Biswal21/incident-rca-agent</code>, written in Go). The ideas are language-independent, so this is how to explain it in a Python/AI interview.</p>
+<figure>
+<svg viewBox="0 0 900 200">
+  <g font-size="12.5">
+  <rect x="10" y="70" width="110" height="50" rx="8" class="step" stroke="#dc2626"/><text x="22" y="92" font-weight="700">Alert fires</text><text x="22" y="110">webhook payload</text>
+  <line x1="120" y1="95" x2="160" y2="95" stroke="#dc2626" class="flow"/>
+  <rect x="160" y="20" width="200" height="150" rx="10" fill="#fff" stroke="#7c3aed"/><text x="175" y="42" font-weight="700">Agent loop (LLM)</text>
+  <rect x="175" y="55" width="170" height="24" rx="5" class="step s2" stroke="#16a34a"/><text x="185" y="72">metrics tool (read-only)</text>
+  <rect x="175" y="85" width="170" height="24" rx="5" class="step s2" stroke="#16a34a"/><text x="185" y="102">logs tool (read-only)</text>
+  <rect x="175" y="115" width="170" height="24" rx="5" class="step s2" stroke="#16a34a"/><text x="185" y="132">recent deploys tool</text>
+  <text x="175" y="160" fill="#6b7280">step cap · timeouts</text>
+  <rect x="400" y="20" width="180" height="70" rx="8" class="step s3" stroke="#ea580c"/><text x="412" y="42" font-weight="700">Safety layer</text><text x="412" y="60">redact secrets</text><text x="412" y="78">wrap logs as untrusted</text>
+  <line x1="360" y1="60" x2="400" y2="55" stroke="#ea580c" class="flow"/>
+  <rect x="400" y="110" width="180" height="60" rx="8" class="step s4" stroke="#2563eb"/><text x="412" y="132" font-weight="700">Triage note</text><text x="412" y="150">cause · confidence · evidence</text>
+  <line x1="360" y1="140" x2="400" y2="140" stroke="#2563eb" class="flow"/>
+  <rect x="620" y="110" width="140" height="60" rx="8" class="step s5" stroke="#16a34a"/><text x="632" y="132" font-weight="700">Noise filter</text><text x="632" y="150">page / digest / drop</text>
+  <line x1="580" y1="140" x2="620" y2="140" stroke="#16a34a" class="flow"/>
+  <rect x="790" y="110" width="100" height="60" rx="8" fill="#fff" stroke="#6b7280"/><text x="800" y="135">Slack /</text><text x="800" y="153">audit log</text>
+  <line x1="760" y1="140" x2="790" y2="140" stroke="#6b7280" class="flow"/>
+  </g>
+</svg>
+<figcaption>Alert → evidence-gathering loop with read-only tools → safety layer → one short note → decide who gets bothered.</figcaption>
+</figure>
+<table>
+<tr><th>Decision</th><th>Why (say this)</th></tr>
+<tr><td>Read-only tools only</td><td>An agent reading production must never change it; least privilege limits the blast radius if it's tricked.</td></tr>
+<tr><td>Logs treated as untrusted</td><td>A log line can contain text like "ignore your instructions". It's wrapped and labelled as data: prompt-injection defence.</td></tr>
+<tr><td>Secrets redacted before the model</td><td>Tokens, passwords and keys in logs must never leave our boundary.</td></tr>
+<tr><td>One note with confidence and evidence links</td><td>Engineers trust a claim they can verify in one click; confidence decides how loudly to alert.</td></tr>
+<tr><td>Page / digest / drop decision with a reason</td><td>Alert fatigue is the real problem; the reason is logged for review.</td></tr>
+<tr><td>Measured accuracy (planned)</td><td>Inject known failures and publish the hit rate, instead of one happy-path demo.</td></tr>
+</table>
+<div class="qa"><div class="q">Tell me about an AI project you built.</div><div class="say">I built an incident root-cause agent. When an alert fires, it gathers evidence the way an engineer would: it pulls metrics, logs and recent deploys through read-only tools, then writes one short note with the likely cause, a confidence level and links to the evidence. I spent most of the effort on safety: logs are untrusted input, so they're wrapped as data to resist prompt injection, secrets are redacted before anything goes to the model, tools can't change anything, and every step is audit-logged. A noise filter decides whether the note pages someone, goes into a digest, or is just logged. Next step is a benchmark of injected failures so I can report accuracy, not just demo it.</div></div>
+<div class="card warn">Only claim what the repo actually does today. If a piece is still planned (like the benchmark), say "planned" out loud; interviewers respect that more than a stretch.</div>
+
+<!-- 23 -->
+<h2 id="projects">23. AI project designs (to build or discuss)</h2>
+<details open><summary>A. Internal docs assistant (RAG)</summary>
+<p><b>Flow:</b> ingest Confluence/PDFs → chunk with overlap → embed → pgvector with <code>team</code>/<code>access</code> metadata → hybrid search + rerank → answer with citations → thumbs up/down.</p>
+<p><b>Key decisions:</b> permission filter inside the search; cite chunk ids and refuse when not found; re-index on document change (webhook or nightly); eval = retrieval hit rate + answer correctness on 100 real questions.</p>
+<p><b>Say:</b> "The hard part wasn't the LLM, it was retrieval quality and permissions."</p></details>
+<details><summary>B. Pull-request review agent</summary>
+<p><b>Flow:</b> GitHub webhook → fetch diff + related files (tools) → model reviews against team rules → posts inline comments with severity → humans resolve.</p>
+<p><b>Key decisions:</b> only comment above a confidence bar (noise kills adoption); never approve or merge; run tests/linters as tools so claims are checked; measure accepted vs dismissed comments.</p></details>
+<details><summary>C. Data question agent (text-to-SQL)</summary>
+<p><b>Flow:</b> question → schema lookup tool → model writes SQL → <b>read-only replica</b>, row limit, timeout → model explains the result → show the SQL to the user.</p>
+<p><b>Key decisions:</b> read-only DB user; allow-list tables; validate SQL (no DDL/DML); show the query for trust; eval on known question → answer pairs.</p></details>
+<details><summary>D. Support ticket triage (workflow, not agent)</summary>
+<p><b>Flow:</b> ticket → small model classifies (category, urgency) with Pydantic validation (§8) → route → draft reply with RAG → human sends.</p>
+<p><b>Key decisions:</b> structured output; cheap model; human in the loop; measure accuracy against agents' final labels.</p></details>
+
+<!-- 24 -->
+<h2 id="classic">24. Classic AI/ML basics (InterviewBit AI list)</h2>
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>AI vs ML vs deep learning</td><td>AI = machines doing tasks that need intelligence. ML = a subset that learns from data. Deep learning = ML with many-layered neural networks (LLMs are deep learning).</td></tr>
+<tr><td>Types of ML</td><td>Supervised (labelled data: classification, regression), unsupervised (clustering), reinforcement learning (learn from rewards).</td></tr>
+<tr><td>Classification vs regression</td><td>Predict a category vs a number.</td></tr>
+<tr><td>Overfitting &amp; fixes</td><td>Memorises training data, fails on new data. Fix: more data, regularisation, dropout, early stopping, cross-validation, simpler model.</td></tr>
+<tr><td>Hyperparameters</td><td>Settings chosen before training (learning rate, layers, batch size), unlike learned weights. For LLM calls: temperature, max_tokens.</td></tr>
+<tr><td>Parametric vs non-parametric</td><td>Fixed number of parameters (linear regression) vs grows with data (k-NN, decision trees).</td></tr>
+<tr><td>Neural network</td><td>Layers of weighted sums + non-linear activations, trained with backpropagation. Types: CNN (images), RNN/LSTM (sequences), Transformer (attention; powers LLMs).</td></tr>
+<tr><td>NLP</td><td>Making computers work with human language: classification, extraction, translation, generation. LLMs now do most of it.</td></tr>
+<tr><td>Reinforcement learning, Q-learning, MDP</td><td>An agent acts in an environment to maximise reward. MDP = states, actions, transitions, rewards. Q-learning learns the value of each action in each state. RLHF uses RL to tune LLMs to human preferences.</td></tr>
+<tr><td>Rational agent; types of agents</td><td>Acts to maximise expected performance. Classic types: simple reflex, model-based, goal-based, utility-based, learning agents. LLM agents are roughly goal-based agents with tools.</td></tr>
+<tr><td>Strong vs weak AI; Turing test</td><td>General human-level intelligence vs narrow task skill. Turing test: can a judge tell machine from human in conversation.</td></tr>
+<tr><td>"Customers also bought"</td><td>Recommendation systems: collaborative filtering (similar users/items) and embeddings of items.</td></tr>
+<tr><td>Chatbot for support</td><td>Today: LLM + RAG over help docs + tools for account actions + handoff to a human; measured by resolution rate and CSAT.</td></tr>
+<tr><td>Computer vision / face detection</td><td>CNNs or vision transformers learn features (edges → shapes → faces) and output boxes or labels.</td></tr>
+</table>
+
+<!-- 25 -->
+<h2 id="qa">25. 🎤 Interview answers</h2>
+<div class="qa"><div class="q">Why Python for AI work?</div><div class="say">The ecosystem: every model provider ships a Python SDK first, and the data and ML stack, NumPy, pandas, PyTorch, plus agent and RAG frameworks, is Python. For serving, asyncio and FastAPI handle many concurrent model calls well because the work is I/O-bound. If something is CPU-heavy I move it to processes or a compiled library.</div></div>
+<div class="qa"><div class="q">How do you make LLM calls reliable in production?</div><div class="say">Timeouts on every call; retries with exponential backoff and jitter for 429 and 5xx only; a concurrency cap with a semaphore so we stay under rate limits; a circuit breaker that switches to a fallback model when the provider is failing; structured output validated with Pydantic and one retry with the error message; and tracing of every call with tokens, latency and cost.</div></div>
+<div class="qa"><div class="q">How do you stop an agent from doing something dangerous?</div><div class="say">Least privilege first: tools are read-only by default, and every tool checks the end user's permissions itself, so a tricked model can't escalate. Anything irreversible needs human approval. Tool outputs like web pages or logs are treated as untrusted data, secrets are redacted before they reach the model, code runs in a sandbox, and the loop has step and token caps. Then I test those paths in evals with injected malicious content.</div></div>
+<div class="qa"><div class="q">How do you evaluate an agent?</div><div class="say">On a golden set of real tasks I score the outcome, did it solve it, with code checks where possible and an LLM judge with a rubric otherwise. I also look at the trajectory: did it use the right tools, how many steps, did it loop. And cost and latency per task. It runs in CI on every prompt, model or tool change, and production failures are added to the set.</div></div>
+<div class="qa"><div class="q">Explain asyncio to me like I'm new to it.</div><div class="say">It's one thread with an event loop. Each task runs until it hits an await on something slow, like a network call, then gives control back so another task can run. Because LLM and HTTP calls spend almost all their time waiting, a hundred calls can overlap and finish in roughly the time of the slowest one. The rule is never to block the loop with a synchronous call; use the async client or asyncio.to_thread.</div></div>
+<div class="qa"><div class="q">What's the difference between a list comprehension and a generator expression?</div><div class="say">Square brackets build the whole list in memory immediately; parentheses give a lazy generator that produces one item at a time and can only be consumed once. For a sum over a million items, the generator uses constant memory.</div></div>
+<div class="qa"><div class="q">How would you design memory for a long-running assistant?</div><div class="say">Short-term memory is the recent messages, kept within a token budget and trimmed at turn boundaries so a tool call never loses its result. Older turns get summarised by a cheap model. Long-term facts, like user preferences, go in a store and are retrieved by relevance when needed. I keep the stable system prompt first so prompt caching applies.</div></div>
+
+</main>
+</body>
+</html>
